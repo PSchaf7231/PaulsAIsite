@@ -3,7 +3,7 @@ import {metaPixelId} from '@/lib/marketing-config';
 import {marketingEvent} from '@/lib/marketing-events';
 import { aiReferral } from '@/lib/ai-referral';
 import Script from 'next/script';
-import { useEffect,useRef,useState } from 'react';
+import { useEffect,useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useReportWebVitals } from 'next/web-vitals';
 type AnalyticsWindow=Window & {dataLayer?:unknown[];gtag?:(...args:unknown[])=>void;};
@@ -18,14 +18,8 @@ function reportVital(metric:{name:string;value:number;id:string}){
 }
 export default function SiteAnalytics(){
  const path=usePathname(),[choice,setChoice]=useState<string|null>(null),[ready,setReady]=useState(false),[metaReady,setMetaReady]=useState(false);
- const previousPath=useRef(path);
  const valid=/^G-[A-Z0-9]+$/.test(id),allowed=(valid||pixelValid||clarityValid)&&choice==='yes'&&analyticsPublicPath(path);
  useReportWebVitals(reportVital);
- useEffect(()=>{
-  if(previousPath.current===path)return;
-  previousPath.current=path;
-  if(analyticsPublicPath(path))(window as Window & {widgetTracker?:(...args:unknown[])=>void}).widgetTracker?.('send','pageview');
- },[path]);
  useEffect(()=>{try{setChoice(localStorage.getItem('pax-analytics'));}catch{}setReady(true);},[]);
  useEffect(()=>{
   (window as unknown as Record<string,unknown>)[`ga-disable-${id}`]=!allowed;

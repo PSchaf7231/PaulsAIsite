@@ -31,12 +31,10 @@ it('uses about 25 price steps, singular bed/bath labels and 10-digit phones',()=
 import {randomUUID} from 'node:crypto';
 import {captureLead,captureSchema} from '../src/server/pax/conversion';
 import {newState} from '../src/server/pax/state';
-it('sends the listing MLS number, address and page link to Follow Up Boss with a showing request',()=>{
+it('retains the listing MLS number, address and page link with a showing request',()=>{
  const s=newState('d'.repeat(64));
  const input=captureSchema.parse({name:'Test Person',phone:'561-555-0100',email:'t@example.com',purpose:'SHOWING',listing:{slug:'106-toteka-circle-jupiter-33458-b26073825'},preferredDay:'Friday, November 20',smsConsent:true,eventId:randomUUID()});
  captureLead(s,input,'WEBSITE',{slug:'106-toteka-circle-jupiter-33458-b26073825',url:'https://www.pbrealestatepros.com/listings/106-toteka-circle-jupiter-33458-b26073825',mlsNumber:'B26073825',address:'106 Toteka Circle',city:'Jupiter',postalCode:'33458',price:500000});
- const fub=s.notifications.find(n=>n.integration==='fub')!;const payload=fub.payload as {type:string;message:string;property:{mlsNumber:string;street:string;url:string}};
- expect(payload.type).toBe('Property Inquiry');expect(payload.property).toMatchObject({mlsNumber:'B26073825',street:'106 Toteka Circle'});
- expect(payload.message).toContain('Showing request: 106 Toteka Circle, Jupiter, FL 33458 | MLS #B26073825 | https://www.pbrealestatepros.com/listings/106-toteka-circle-jupiter-33458-b26073825');
- expect(payload.message).toContain('Preferred day: Friday, November 20');expect(s.communicationConsent?.sms).toBe(true);
+ expect(s.wanted).toContain('Showing request: 106 Toteka Circle, Jupiter, FL 33458 | MLS #B26073825 | https://www.pbrealestatepros.com/listings/106-toteka-circle-jupiter-33458-b26073825');
+ expect(s.wanted).toContain('Preferred day: Friday, November 20');expect(s.communicationConsent?.sms).toBe(true);
 });

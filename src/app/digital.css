@@ -269,3 +269,24 @@ body{background:#0a1628;color:#e9f2ff}.site-ai-atmosphere{background:linear-grad
 @media(max-width:1380px) and (min-width:901px){.temporary-brokerage{position:static;transform:none;margin:0 auto;font-size:17px;padding:0 12px}}
 @media(max-width:700px){.hero-v2 .hero-lead-actions{padding-right:0}.coastal-home .hero-v2 .btn.hero-gold{white-space:nowrap;font-size:15px;padding:13px 18px}.hero-v2 .hero-call-link{padding-right:130px}}
 @media(max-width:1240px) and (min-width:901px){.hero-v2 .coastal-hero-content{padding-right:300px}}
+
+@media(max-width:700px){
+ /* Keep the idle launcher in the unused left side of the phone strip. */
+ body aside.madison-panel.madison-embed-panel[role=dialog]:not(:has(iframe)),
+ body button.floating-pax.madison-launch[aria-haspopup]{
+  position:absolute!important;top:2px!important;left:16px!important;right:auto!important;bottom:auto!important;
+  width:auto!important;height:34px!important;padding:0!important;border:0;background:transparent;box-shadow:none;
+  animation:none;z-index:41;flex-direction:row!important;gap:6px!important
+ }
+ .madison-embed-panel:not(:has(iframe)) .madison-embed-handle{display:none}
+ .madison-panel .madison-card-start{display:flex;align-items:center;flex-direction:row;gap:6px;padding:0;height:34px;background:transparent}
+ body .madison-panel.madison-embed-panel .madison-card-start img,body button.floating-pax.madison-launch img{
+  width:30px!important;height:30px!important;border-radius:50%!important;object-fit:cover!important
+ }
+ body .madison-panel.madison-embed-panel .madison-card-start span,body button.floating-pax.madison-launch span{
+  display:block!important;padding:0!important;font-size:13px;white-space:nowrap
+ }
+ .home-pax-bar{position:static}
+ .home-pax-quick{flex-wrap:wrap}
+ .hero-v2 .hero-call-link{padding-right:0}
+}

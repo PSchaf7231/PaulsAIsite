@@ -6,7 +6,7 @@ export type Contact = { name?: string; email?: string; phone?: string };
 export type ActionKind = "CONTACT"|"SEARCH"|"CALL"|"SHOWING"|"VALUATION";
 export type PendingAction = { id:string; kind:ActionKind; contact:Contact; preferredTime?:string; listingSlug?:string; address?:string; preferences:Preference; status:"pending"|"confirmed"|"declined"; createdAt:string };
 export type PaxEvent = { kind:string; at:string; listingSlug?:string; detail?:string };
-export type Notification = { id:string; integration?:"meta"; payload?:Record<string,unknown>; channel?:"email"|"sms"; audience?:"agent"|"lead"; to?:string; reason:string; summary:string; status:"pending"|"sent"|"unconfigured"|"retry"|"failed"|"preview"|"manual"|"cancelled"; attempts:number; nextAttemptAt:string; providerId?:string };
+export type Notification = { id:string; integration?:"meta"|"ghl"; payload?:Record<string,unknown>; channel?:"email"|"sms"; audience?:"agent"|"lead"; to?:string; reason:string; summary:string; status:"pending"|"sent"|"unconfigured"|"retry"|"failed"|"preview"|"manual"|"cancelled"; attempts:number; nextAttemptAt:string; providerId?:string };
 export type PageAction={id:string;turnId:string;kind:"photos"|"overview"|"interior"|"outdoor"|"practical"|"location"|"next";from:string;target?:string};
 export type PaxState = {
  listingRecords?:Listing[];feedMode?:"live"|"sample"|"unavailable";feedCheckedAt?:string;feedHasMore?:boolean;
@@ -21,11 +21,12 @@ export type PaxState = {
  lead?:Contact & {id:string;capturedAt:string};
  searches:{id:string;preferences:Preference;status:"SAMPLE_ONLY"|"ACTIVE_SAMPLE"|"ACTIVE"|"PAUSED_SAMPLE";unsubscribeToken?:string;seenListingIds?:string[];createdAt:string}[];
  appointments:{id:string;kind:"CALL"|"SHOWING";preferredTime:string;status:"REQUESTED"|"CONFIRMED";confirmedAt?:string;createdAt:string}[];
+ consultations?:{name:string;phone:string;email:string;intent:"Buying"|"Selling"|"Renting";message:string;sms_consent:boolean;page_url:string;timestamp:string}[];
  notifications:Notification[]; processedTurns:string[]; lastAskTurn:number; declinedAtTurn:number;
 };
-export type PublicPaxState=Omit<PaxState,"id"|"notifications"|"processedTurns"|"lastAskTurn"|"declinedAtTurn">;
+export type PublicPaxState=Omit<PaxState,"consultations"|"id"|"notifications"|"processedTurns"|"lastAskTurn"|"declinedAtTurn">;
 export function publicPaxState(state:PaxState):PublicPaxState {
- const {id,notifications,processedTurns,lastAskTurn,declinedAtTurn,...visible}=state;
- void id;void notifications;void processedTurns;void lastAskTurn;void declinedAtTurn;
+ const {consultations,id,notifications,processedTurns,lastAskTurn,declinedAtTurn,...visible}=state;
+ void consultations;void id;void notifications;void processedTurns;void lastAskTurn;void declinedAtTurn;
  return {...visible,listingRecords:(state.listingRecords||(state.feedMode==="live"||state.feedMode==="unavailable"?[]:samples as Listing[])).filter(eligibleListing)};
 }

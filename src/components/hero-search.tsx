@@ -11,7 +11,7 @@ export default function HeroSearch(){
  const [type,setType]=useState('SALE');
  const rental=type==='RENT',prices=rental?rentalPrices:salePrices;
  return <form className="hero-search" aria-label="Search Palm Beach County homes" action="/listings" onSubmit={e=>{e.preventDefault();const params=new URLSearchParams();for(const [k,v] of new FormData(e.currentTarget))if(typeof v==='string'&&v.trim())params.set(k,v.trim());const q=params.get('q');if(q&&findTown(q))params.delete('city');startTransition(()=>router.push(`/listings?${params}`));}}>
-  <label className="hero-search-q"><span className="sr-only">Describe the home you want</span><input name="q" maxLength={2000} placeholder="Describe your home, like a 3-bedroom pool home"/></label>
+  <label className="hero-search-q"><span className="sr-only">Describe the home you want</span><input name="q" maxLength={2000} placeholder="Try a 3-bedroom pool home"/></label>
   <div className="hero-search-row">
    <label>City<select name="city" defaultValue=""><option value="">All cities</option>{searchCities.map(c=><option key={c}>{c}</option>)}</select></label>
    <label>Looking to<select name="type" value={type} onChange={e=>{setType(e.target.value);const f=e.currentTarget.form;if(f)(f.elements.namedItem('maxPrice') as HTMLSelectElement).value='';}}><option value="SALE">Buy</option><option value="RENT">Rent</option></select></label>

@@ -8,7 +8,7 @@ export const listingQuerySchema=z.object({
  minPrice:amount,maxPrice:amount,beds:z.coerce.number().int().min(0).max(30).optional(),baths:z.coerce.number().min(0).max(30).optional(),pool:z.coerce.boolean().optional(),waterfront:z.coerce.boolean().optional(),garage:z.coerce.boolean().optional(),sort:z.enum(['price-asc','price-desc']).optional(),
  postalCode:z.string().regex(/^\d{5}$/).optional(),text:z.string().trim().min(1).max(120).optional()
 }).strict();
-export function cityHomeSearchUrl(city:string){return `/listings?${new URLSearchParams({city,type:'sale',propertyType:'single-family',minPrice:'1000000'})}`;}
+export function cityHomeSearchUrl(city:string){return `/listings?${new URLSearchParams({city})}`;}
 
 export function listingPageFilters(params:Record<string,string|string[]|undefined>){
  const values=Object.fromEntries(Object.entries(params).filter(([key,value])=>['city','type','propertyType','minPrice','maxPrice','beds','baths','pool','waterfront','garage','sort','postalCode','text'].includes(key)&&typeof value==='string'));

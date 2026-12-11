@@ -5,6 +5,14 @@ import type { Notification, PaxState } from "../../lib/pax";
 import { agent } from "../../lib/config";
 import { withSession } from "./store";
 export async function deliverNotification(n:Notification,fetcher:typeof fetch=fetch){
+ if(n.integration==='ghl'){
+  const url=process.env.GHL_WEBHOOK_URL?.trim();
+  if(!url)return {status:'unconfigured' as const};
+  if(new URL(url).protocol!=='https:')throw new Error('Webhook requires HTTPS');
+  const response=await fetcher(url,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json','Idempotency-Key':n.id},body:JSON.stringify(n.payload),signal:AbortSignal.timeout(10000)});
+  if(!response.ok)throw new Error('Consultation delivery failed');
+  return {status:'sent' as const};
+ }
  if(n.integration){
   if(n.integration!=='meta')return {status:'cancelled' as const};
   const key=process.env.META_CONVERSIONS_ACCESS_TOKEN;

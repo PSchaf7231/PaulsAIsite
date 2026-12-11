@@ -6,6 +6,16 @@ import { z } from 'zod';
 import type { PaxState, Contact } from '../../lib/pax';
 import { event, home, normalizeContact, notify, now, updatePreferences } from './state';
 export const captureSchema=z.object({eventId:z.string().uuid().optional(),analyticsConsent:z.boolean().optional(),intent:z.enum(['BUYER','SELLER','RENTER']).optional(),name:z.string().trim().max(100).optional(),email:z.union([z.string().email().max(254),z.literal('')]).optional(),phone:z.string().max(30).optional(),wanted:z.string().trim().max(600).optional(),timeline:z.string().trim().max(100).optional(),smsConsent:z.boolean().default(false),emailConsent:z.boolean().default(false),purpose:z.enum(['CONTACT','SEARCH','CALL','VALUATION','SHOWING']).default('CONTACT'),listing:z.object({slug:z.string().regex(/^[a-z0-9-]{1,240}$/)}).strict().optional(),preferredDay:z.string().trim().max(40).optional()}).strict().superRefine((data,ctx)=>{try{normalizeContact(data);}catch{ctx.addIssue({code:z.ZodIssueCode.custom,message:'Provide a valid phone number or email address.'});}});
+const intents={Buying:'BUYER',Selling:'SELLER',Renting:'RENTER'} as const;
+export const websiteLeadSchema=z.union([captureSchema,z.object({
+ name:z.string().trim().min(1).max(100),phone:z.string().trim().min(1).max(20),email:z.string().trim().email().max(254),
+ intent:z.enum(['Buying','Selling','Renting']),message:z.string().max(600),sms_consent:z.boolean(),
+ page_url:z.string().max(4096).url().regex(/^https?:\/\//),timestamp:z.string().datetime(),
+ eventId:z.string().uuid(),analyticsConsent:z.boolean()
+}).strict().transform(({eventId,analyticsConsent,...consultation})=>({
+ eventId,analyticsConsent,consultation,name:consultation.name,email:consultation.email,phone:consultation.phone,
+ intent:intents[consultation.intent],wanted:consultation.message,smsConsent:consultation.sms_consent,emailConsent:false,purpose:'CONTACT' as const
+}))]);
 export type CaptureInput=z.infer<typeof captureSchema>;
 // The home a lead came from, looked up on the server to retain the real MLS number, address and page link.
 export type LeadProperty={slug:string;url:string;mlsNumber?:string;address?:string;city?:string;postalCode?:string;price?:number;forRent?:boolean};
@@ -20,7 +30,7 @@ export function queueFollowup(state:PaxState){
   state.notifications.push({id:randomUUID(),reason:'instant follow-up',summary,status:'pending',attempts:0,nextAttemptAt:now(),channel,audience:'lead',to});
  }
 }
-export function captureLead(state:PaxState,input:CaptureInput,source:'WEBSITE'|'FACEBOOK_FORM'='WEBSITE',property?:LeadProperty){
+export function captureLead(state:PaxState,input:CaptureInput & {consultation?:NonNullable<PaxState['consultations']>[number]},source:'WEBSITE'|'FACEBOOK_FORM'='WEBSITE',property?:LeadProperty){
  if(input.eventId&&state.events.some(e=>e.kind==='lead_submission'&&e.detail===input.eventId))return {saved:true,eventId:input.eventId,message:'Your request is saved for Paul.'};
  const contact:Contact=normalizeContact(input);
  if(input.intent)state.preferences.intent=input.intent;
@@ -36,6 +46,13 @@ export function captureLead(state:PaxState,input:CaptureInput,source:'WEBSITE'|'
  const eventId=input.eventId||randomUUID();
  if(!fresh&&input.eventId)notify(state,'lead request');
  if(input.analyticsConsent&&process.env.META_CONVERSIONS_ACCESS_TOKEN&&metaPixelId)state.notifications.push({id:randomUUID(),integration:'meta',payload:{eventId,eventTime:Math.floor(Date.now()/1000),email:contact.email,phone:contact.phone},reason:'lead conversion',summary:'Meta Lead conversion',status:'pending',attempts:0,nextAttemptAt:now()});
+ if(input.consultation){
+  (state.consultations??=[]).push(input.consultation);
+  if(process.env.GHL_WEBHOOK_URL?.trim())state.notifications.push({
+   id:eventId,integration:'ghl',payload:input.consultation,reason:'consultation',summary:'Consultation request',
+   status:'pending',attempts:0,nextAttemptAt:now()
+  });
+ }
  if(input.eventId)event(state,'lead_submission',input.eventId);
  return {saved:true,eventId,message:'Your request is saved for Paul. Browsing stays open. Paul will confirm availability and any next steps.'};
 }

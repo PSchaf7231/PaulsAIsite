@@ -29,7 +29,7 @@ export async function searchStore(filters:ListingFilters,{limit,offset}:{limit:n
  const where=whereClause(filters),rank=rankClause(filters,where.params.length),params=[...where.params,...(rank?.params??[]),limit,offset];
  const db=readDatabase();
  const [page,count]=await Promise.all([
-  db.query(`WITH m AS (SELECT "summary","address","price","listingKey","sourceUpdatedAt",row_number() OVER (PARTITION BY ${HOME_KEY} ORDER BY "sourceUpdatedAt" DESC,"listingKey" ASC) AS "copy" FROM "MlsListing" WHERE ${where.sql}) SELECT "summary" FROM m WHERE "copy"=1 ORDER BY ${rank?rank.sql+', ':''}${orderClause(filters.sort)} LIMIT $${params.length-1} OFFSET $${params.length}`,params),
+  db.query(`WITH m AS (SELECT "summary","address","price","listingKey","listedAt","sourceUpdatedAt",row_number() OVER (PARTITION BY ${HOME_KEY} ORDER BY "sourceUpdatedAt" DESC,"listingKey" ASC) AS "copy" FROM "MlsListing" WHERE ${where.sql}) SELECT "summary" FROM m WHERE "copy"=1 ORDER BY ${rank?rank.sql+', ':''}${orderClause(filters.sort)} LIMIT $${params.length-1} OFFSET $${params.length}`,params),
   db.query(`SELECT count(DISTINCT (${HOME_KEY}))::int AS total FROM "MlsListing" WHERE ${where.sql}`,where.params)
  ]);
  return {listings:page.rows.map(r=>fromSummary(r.summary,checkedAt)) as Listing[],total:count.rows[0]?.total??0};

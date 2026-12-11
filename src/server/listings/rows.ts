@@ -92,5 +92,6 @@ export function rankClause(f:ListingFilters,paramCount:number):{sql:string;param
  return q.kind==='address'?{sql:`(lower("address") ~ $${paramCount+1}) DESC`,params:[exactStreetPattern(q)]}:undefined;
 }
 export function orderClause(sort?:ListingFilters['sort']){
+ if(sort==='newest')return '"listedAt" DESC NULLS LAST, "sourceUpdatedAt" DESC, "listingKey" ASC';
  return sort==='price-desc'?'"price" DESC, "listingKey" DESC':sort==='price-asc'?'"price" ASC, "listingKey" ASC':'"sourceUpdatedAt" DESC, "listingKey" ASC';
 }

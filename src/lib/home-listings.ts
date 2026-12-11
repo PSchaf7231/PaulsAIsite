@@ -1,5 +1,10 @@
-import type {Listing} from './listings';
-// Never fill sale slots with cheaper homes, condos, or unverified property types.
+import {filterListings,type Listing,type ListingFilters} from './listings';
+
+export const featuredFilters={
+ SALE:{type:'SALE',propertyType:'HOUSE',minPrice:1000000,maxPrice:3000000,sort:'newest'},
+ RENT:{type:'RENT',minPrice:5000,maxPrice:15000,sort:'newest'}
+} satisfies Record<'SALE'|'RENT',ListingFilters>;
+
 export function featuredHomes(listings:Listing[],type:'SALE'|'RENT'){
- return listings.filter(l=>!l.isSample&&l.status==='ACTIVE'&&l.type===type&&(type==='RENT'?l.price>=3500:(l.propertyType==='HOUSE'&&l.price>=2000000))).sort((a,b)=>b.price-a.price).slice(0,6);
+ return filterListings(listings,featuredFilters[type]).filter(l=>!l.isSample).slice(0,6);
 }

@@ -3,14 +3,19 @@ import samples from '../../src/lib/sample-listings.json';
 test.beforeEach(async({page})=>{
  await page.route('**/_next/image?*',route=>route.fulfill({contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"/>'}));
 });
-function searchBox(page:import('@playwright/test').Page){return page.getByRole('region',{name:'Tell Madison what you want — it’ll narrow these down.'}).getByRole('textbox');}
-test('home and listings typed searches produce property results',async({page})=>{
- await page.goto('/');await page.getByLabel('Describe your ideal home',{exact:true}).fill('3 bedrooms in Delray Beach under 600k');await page.getByRole('button',{name:'Explore with Madison'}).click();
- await expect(page).toHaveURL(/\/listings\?q=/);await expect(page.getByRole('region',{name:'Madison search results'})).toContainText('Delray Beach');await expect(page.getByTestId('listing-card')).toHaveCount(1);
- await expect(page.getByTestId('listing-card')).toContainText('Delray Beach');
- await page.getByRole('region',{name:'Tell Madison what you want — it’ll narrow these down.'}).getByRole('textbox').fill('Boca Raton under 1 million');await page.getByRole('button',{name:'Ask Madison ↗',exact:true}).click();
- await expect(page.getByTestId('listing-card')).toHaveCount(1);await expect(page.getByTestId('listing-card')).toContainText('Boca Raton');
- await page.getByRole('button',{name:'Reset',exact:true}).click();await expect(page).toHaveURL(/\/listings\?all=1$/);await expect(searchBox(page)).toHaveValue('');await expect(page.getByRole('region',{name:'Madison search results'})).toHaveCount(0);
+test('listings keeps dropdowns and floating Madison without the typed search bar',async({page})=>{
+ await page.goto('/listings');
+ await expect(page.locator('.pax-entry')).toHaveCount(0);
+ for(const name of ['City','For sale / For lease','Property type','Min price ($)','Max price ($)','Bedrooms','Bathrooms','Features']){
+  await expect(page.getByRole('combobox',{name,exact:true})).toBeVisible();
+ }
+ await page.getByRole('combobox',{name:'City',exact:true}).selectOption('Boca Raton');
+ await expect(page.getByTestId('listing-card')).toHaveCount(1);
+ await expect(page.getByTestId('listing-card')).toContainText('Boca Raton');
+ await page.getByRole('button',{name:'Reset',exact:true}).click();
+ await expect(page).toHaveURL(/\/listings\?all=1$/);
+ await page.getByRole('button',{name:'Talk to Madison',exact:true}).click();
+ await expect(page.getByRole('dialog',{name:'Talk to Madison'}).locator('iframe')).toBeAttached();
 });
 test('sort is immediate; Reset clears filters and query; lease prices are monthly',async({page})=>{
  await page.goto('/listings?all=1');await page.getByRole('combobox',{name:'Sort by'}).selectOption('price-asc');

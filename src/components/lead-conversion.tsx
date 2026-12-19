@@ -5,7 +5,7 @@ import Link from 'next/link';
 import {analyticsConsent,marketingEvent} from '@/lib/marketing-events';
 import { track,activityReady } from '@/lib/activity-client';
 export default function LeadConversion({live=false}:{live?:boolean}){
- const pathname=usePathname();
+ const pathname=usePathname()??'/';
  const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[sent,setSent]=useState(false);
  const listingSlug=/^\/listings\/([a-z0-9-]{1,240})$/.exec(pathname)?.[1];
  useEffect(()=>{

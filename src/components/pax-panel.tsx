@@ -15,7 +15,7 @@ export function PaxButton({children='Ask Madison',className='btn',message}:{chil
 export default function PaxPanel({children}:{children:React.ReactNode}){
  const router=useRouter(),handled=useRef(new Set<string>()),opener=useRef<HTMLElement|null>(null);
  const [request,setRequest]=useState<{id:string;text:string}>();
- const path=usePathname();
+ const path=usePathname()??'/';
  const [open,setOpen]=useState(false),[activation,setActivation]=useState(0);
  const [ready,setReady]=useState(false);
  useEffect(()=>{const timer=setTimeout(()=>setReady(true),1200);return()=>clearTimeout(timer);},[]);

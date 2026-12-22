@@ -15,7 +15,10 @@ export default function MadisonBubble({open,activation,onOpen,onClose}:Props){
  const [position,setPosition]=useState<{x:number;y:number}|null>(null);
  const panel=useRef<HTMLElement>(null),drag=useRef<{x:number;y:number;left:number;top:number}|null>(null);
  useEffect(()=>{if(open){setDismissed(false);panel.current?.focus({preventScroll:true});}},[open,activation]);
- useEffect(()=>{function fit(){setPosition(p=>p?{x:Math.max(8,Math.min(p.x,innerWidth-(panel.current?.offsetWidth||220)-8)),y:Math.max(8,Math.min(p.y,innerHeight-(panel.current?.offsetHeight||160)-8))}:null);}window.addEventListener('resize',fit);return()=>window.removeEventListener('resize',fit);},[]);
+ useEffect(()=>{function fit(){setPosition(p=>p?{x:Math.max(8,Math.min(p.x,innerWidth-(panel.current?.offsetWidth||220)-8)),y:Math.max(8,Math.min(p.y,innerHeight-(panel.current?.offsetHeight||160)-8))}:null);}const observer = new ResizeObserver(fit);
+  if (panel.current) observer.observe(panel.current);
+  window.addEventListener('resize',fit);
+  return()=>{observer.disconnect();window.removeEventListener('resize',fit);};},[]);
  function move(x:number,y:number){const r=panel.current?.getBoundingClientRect();setPosition({x:Math.max(8,Math.min(x,innerWidth-(r?.width||220)-8)),y:Math.max(8,Math.min(y,innerHeight-(r?.height||160)-8))});}
  return <>
   {dismissed&&<button className={`floating-pax madison-launch ${home&&!position?'madison-hero-card':''}`} style={{'--madison-hero-top':`${heroTop}px`} as CSSProperties} onClick={()=>{setDismissed(false);onOpen();}} aria-haspopup="dialog" aria-label="Talk to Madison"><img src="/images/team/3-madison.webp" alt="" width={48} height={48}/><span>Talk to Madison</span></button>}

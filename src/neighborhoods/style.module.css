@@ -525,3 +525,59 @@
     padding-inline: 8px;
   }
 }
+
+.concierge aside, .concierge :global(.madison-launch) {
+  position: fixed;
+  z-index: 100;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  right: 12px;
+  width: min(168px, 44vw);
+  overflow: hidden;
+  background: #091725;
+  border: 1px solid #e6c766aa;
+  border-radius: 14px;
+  box-shadow: 0 6px 28px #0008;
+}
+.concierge button {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font: bold 13px Arial, sans-serif;
+  cursor: pointer;
+}
+.site .concierge header {
+  display: flex;
+  position: static;
+  background: #091725;
+  padding: 0;
+  margin: 0;
+  height: 38px;
+  min-height: 0;
+  border: none;
+  gap: 0;
+}
+.concierge :global(.madison-drag) {
+  height: 100%;
+  flex: 1;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  font-size: 12px;
+}
+.concierge :global(.madison-embed-close) { height: 100%; width: 38px; font-size: 22px; }
+.concierge :global(.madison-card-start), .concierge img {
+  display: block;
+  width: 100%;
+}
+.concierge img { height: clamp(76px, 23vw, 102px); object-fit: cover; object-position: center 32%; }
+.concierge :global(.madison-card-start) span, .concierge :global(.madison-launch) span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  background: linear-gradient(115deg, #f9e7aa, var(--gold));
+  color: var(--paper);
+}
+.concierge aside:has(iframe) { width: min(320px, 100vw - 20px); }
+.concierge iframe { display: block; width: 100%; aspect-ratio: 4/3; max-height: calc(100dvh - 60px); border: none; }
+.concierge :global(.madison-launch) img { display: none; }

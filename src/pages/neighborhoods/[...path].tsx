@@ -1,4 +1,5 @@
 import { useState } from "react";
+import MadisonBubble from "@/components/madison-bubble";
 import Head from "next/head";
 import type { GetServerSideProps } from "next";
 import { communities, sections, root } from "@/neighborhoods/catalog";
@@ -89,6 +90,7 @@ export default function Page({
   checked,
   preview,
 }: Props) {
+  const [madisonOpen, setMadisonOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [status, setStatus] = useState("");
   const base = root(c),
@@ -491,10 +493,21 @@ export default function Page({
             <br />
             (561) 255-7285
           </h3>
+          <a href="https://www.pbrealestatepros.com/">pbrealestatepros.com</a>
+          <br />
           <a href="tel:+15612557285">Call Paul</a> &nbsp;{" "}
           <a href="sms:+15612557285">Text Paul</a>
         </div>
       </footer>
+      <div className={s.concierge}>
+        <MadisonBubble
+          open={madisonOpen}
+          activation={0}
+          onOpen={() => setMadisonOpen(true)}
+          onClose={() => setMadisonOpen(false)}
+          onPageAction={() => {}}
+        />
+      </div>
     </div>
   );
 }

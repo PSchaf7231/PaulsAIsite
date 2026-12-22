@@ -89,6 +89,7 @@ export default function Page({
   checked,
   preview,
 }: Props) {
+  const [menu, setMenu] = useState(false);
   const [status, setStatus] = useState("");
   const base = root(c),
     link = (path: string) => base + "/" + path,
@@ -174,7 +175,15 @@ export default function Page({
         <a href={base} className={s.logo}>
           {c.name}
         </a>
-        <nav>
+        <button
+          className={s.menu}
+          aria-expanded={menu}
+          aria-controls="sections"
+          onClick={() => setMenu(!menu)}
+        >
+          {menu ? "Close" : "Menu"}
+        </button>
+        <nav id="sections" className={menu ? s.open : undefined}>
           {nav.map((n) => (
             <a
               key={n}
@@ -185,7 +194,7 @@ export default function Page({
             </a>
           ))}
         </nav>
-        <a className={s.button} href="#reach">
+        <a className={s.button} onClick={() => setMenu(false)} href="#reach">
           Call or Text Paul
         </a>
       </header>
@@ -323,7 +332,7 @@ export default function Page({
           </section>
         )}
         {k === "guide" && (
-          <section>
+          <section className={s.guide}>
             {c.guide.map((v, i) =>
               i % 2 ? <p key={i}>{v}</p> : <h3 key={i}>{v}</h3>,
             )}
@@ -460,7 +469,7 @@ export default function Page({
           </section>
         )}
         {checked && (
-          <section>
+          <section className={s.disclosure}>
             <small>
               Checked {stamp}. {IDX_DISCLAIMER}
             </small>

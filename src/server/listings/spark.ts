@@ -59,12 +59,18 @@ export function mapSpark(r:Record<string,unknown>,checkedAt:string):Listing|null
 }
 export type SparkResult={listings:Listing[];checkedAt:string;hasMore:boolean;rawCount:number};
 const cache=new Map<string,{until:number;result:SparkResult}>();
-export async function fetchSpark(filters:ListingFilters={},options:{listingId?:string;limit?:number;lean?:boolean;offset?:number;fullPhotos?:boolean}={},fetcher:typeof fetch=fetch):Promise<SparkResult>{
+export async function fetchSpark(filters:ListingFilters={},options:{listingId?:string;limit?:number;lean?:boolean;offset?:number;fullPhotos?:boolean;community?:{zip:string;subdivisions:string[];city:string}}={},fetcher:typeof fetch=fetch):Promise<SparkResult>{
  const tokens=sparkTokens();if(!tokens.length)throw new Error('Spark is not configured.');
  const base=new URL(process.env.SPARK_API_BASE||DEFAULT_BASE);if(base.protocol!=='https:'||!(base.hostname==='sparkapi.com'||base.hostname.endsWith('.sparkapi.com')))throw new Error('Invalid Spark endpoint.');
  const limit=Math.min(options.limit||500,5000),key=createHash('sha256').update(JSON.stringify([tokens,base.href,filters,options])).digest('hex');
  const cached=cache.get(key);if(fetcher===fetch&&cached&&cached.until>Date.now())return cached.result;
  const url=new URL(base.href.replace(/\/$/,'')+'/Property');url.searchParams.set('$filter',sparkFilter(filters,options.listingId));url.searchParams.set('$top',String(Math.min(200,limit)));url.searchParams.set('$orderby',options.offset!==undefined?'ListingKey asc':filters.sort==='price-asc'?'ListPrice asc,ListingKey asc':filters.sort==='price-desc'?'ListPrice desc,ListingKey desc':'ModificationTimestamp desc,ListingKey desc');if(options.offset!==undefined)url.searchParams.set('$skip',String(Math.max(0,Math.floor(options.offset))));
+ const scope=options.community;
+ if(scope){
+   if(!scope.subdivisions.length)throw new Error('Missing subdivision');
+   const names=scope.subdivisions.map(name=>'SubdivisionName eq '+quote(name)).join(' or ');
+   url.searchParams.set('$filter',url.searchParams.get('$filter')+' and PostalCode eq '+quote(scope.zip)+' and ('+names+')');
+ }
  // Media belongs in $expand, not $select (Spark rejects Media in $select).
  if(!options.lean)url.searchParams.set('$expand','Media');
  const checkedAt=new Date().toISOString(),rows:Listing[]=[],seen=new Set<string>(),visited=new Set<string>();let next:string|null=url.href,rawCount=0,pages=0,truncated=false;
@@ -75,7 +81,10 @@ export async function fetchSpark(filters:ListingFilters={},options:{listingId?:s
   const response=await authorizedSparkFetch(nextUrl.href,tokens,signal,fetcher);
   if(!response.ok)throw new Error(`Spark request failed (${response.status}).`);
   const data:{value:Record<string,unknown>[];"@odata.nextLink"?:string}=await response.json();if(!Array.isArray(data.value))throw new Error('Invalid Spark response.');
-  for(const raw of data.value){if(rawCount>=limit){truncated=true;break;}rawCount++;const listing=mapSpark(raw,checkedAt);if(listing&&!options.listingId&&!options.fullPhotos)listing.photos=listing.photos.slice(0,1);if(listing&&!seen.has(listing.id)){seen.add(listing.id);rows.push(listing);}}
+  for(const raw of data.value){if(rawCount>=limit){truncated=true;break;}rawCount++;if(scope && (text(raw.City).toLowerCase()!==scope.city.toLowerCase() || text(raw.PostalCode)!==scope.zip ||
+    text(raw.PropertyType)!=='Residential' || raw.NewConstructionYN===true ||
+    !scope.subdivisions.some(name=>name.toLowerCase()===text(raw.SubdivisionName).toLowerCase())))continue;
+   const listing=mapSpark(raw,checkedAt);if(listing&&!options.listingId&&!options.fullPhotos)listing.photos=listing.photos.slice(0,1);if(listing&&!seen.has(listing.id)){seen.add(listing.id);rows.push(listing);}}
   next=typeof data['@odata.nextLink']==='string'?data['@odata.nextLink']:null;
  }
  const result={listings:rows,checkedAt,hasMore:!!next||truncated,rawCount};

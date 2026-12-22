@@ -107,3 +107,14 @@ it('serves a detail page from Spark when the database is unreachable',async()=>{
  readSnapshot.mockRejectedValue(new Error('db down'));vi.stubEnv('SPARK_ACCESS_TOKEN','test-db-down');vi.stubGlobal('fetch',vi.fn().mockResolvedValue(Response.json({value:[record]})));
  expect((await getListing('123-integration-way-delray-beach-33444-rx-1234567'))?.address).toBe('123 Integration Way');
 });
+
+it('limits community inventory at Spark and rejects mismatched rows locally',async()=>{
+ vi.stubEnv('SPARK_ACCESS_TOKEN','test-community');
+ const community={city:'Boca Raton',zip:'33496',subdivisions:['LOTUS']};
+ const base={...record,City:community.city,PostalCode:community.zip,SubdivisionName:'LOTUS'};
+ const value=[{},{SubdivisionName:'Lotus Palm'},{PostalCode:'33434'},{PropertyType:'Residential Lease'},{NewConstructionYN:true},{InternetEntireListingDisplayYN:false},{StandardStatus:'Pending'},{SubdivisionName:null}].map((overrides,i)=>({...base,...overrides,ListingKey:String(i)}));
+ const fetcher=vi.fn().mockResolvedValue(Response.json({value}));
+ const result=await fetchSpark({city:community.city,type:'SALE',propertyType:'HOUSE'},{community},fetcher);
+ expect(new URL(fetcher.mock.calls[0][0]).searchParams.get('$filter')).toContain("SubdivisionName eq 'LOTUS'");
+ expect(result.listings.map(l=>l.id)).toEqual(['spark-0']);
+});

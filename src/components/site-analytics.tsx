@@ -17,7 +17,7 @@ function reportVital(metric:{name:string;value:number;id:string}){
  w.gtag('event',metric.name,{value:Math.round(metric.name==='CLS'?metric.value*1000:metric.value),metric_id:metric.id,non_interaction:true});
 }
 export default function SiteAnalytics(){
- const path=usePathname(),[choice,setChoice]=useState<string|null>(null),[ready,setReady]=useState(false),[metaReady,setMetaReady]=useState(false);
+ const path=usePathname()??'/',[choice,setChoice]=useState<string|null>(null),[ready,setReady]=useState(false),[metaReady,setMetaReady]=useState(false);
  const valid=/^G-[A-Z0-9]+$/.test(id),allowed=(valid||pixelValid||clarityValid)&&choice==='yes'&&analyticsPublicPath(path);
  useReportWebVitals(reportVital);
  useEffect(()=>{try{setChoice(localStorage.getItem('pax-analytics'));}catch{}setReady(true);},[]);

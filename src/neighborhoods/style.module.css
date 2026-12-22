@@ -67,7 +67,7 @@
   padding: 6vw 3vw 6vw var(--edge);
   align-self: center;
 }
-.hero svg {
+.hero .photo {
   width: 100%;
   height: 100%;
   min-height: 410px;
@@ -177,7 +177,7 @@
   .hero > div {
     padding: 38px var(--edge) 24px;
   }
-  .hero svg {
+  .hero .photo {
     min-height: 0;
     height: 62vw;
   }
@@ -212,5 +212,205 @@
   }
   .logo {
     font-size: 29px;
+  }
+}
+.hero .photo {
+  margin: 0;
+  position: relative;
+  overflow: hidden;
+  min-height: clamp(460px, 42vw, 740px);
+}
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo figcaption {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  left: 0;
+  background: linear-gradient(transparent, #091e1ed9);
+  color: white;
+  text-align: right;
+  font-size: 12px;
+  padding: 54px 26px 20px;
+}
+.photo a,
+.properties a,
+.notes a {
+  text-decoration: none;
+}
+.site header {
+  padding-block: 23px;
+}
+.site .logo {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 27px;
+}
+.hero {
+  grid-template-columns: 40% 60%;
+  background: #f4efdf;
+}
+.site .hero > div {
+  padding-right: 2vw;
+}
+.hero p {
+  line-height: 1.6;
+}
+.market > div + div {
+  border-left: 1px solid #ffffff40;
+  padding-left: 4vw;
+  font-size: 14px;
+  color: #e5d7b8;
+}
+.market h3 {
+  font-size: clamp(32px, 3vw, 55px);
+  color: #fffdf4;
+  margin-bottom: 0;
+}
+.site .properties,
+.site .life,
+.site .notes {
+  padding-block: clamp(50px, 6vw, 108px);
+}
+.properties article {
+  border: 0;
+  padding: 0 0 16px;
+}
+.properties img {
+  aspect-ratio: 1.46;
+  object-fit: cover;
+  display: block;
+  margin-bottom: 22px;
+}
+.properties h3 {
+  font-size: 34px;
+  margin-bottom: 4px;
+}
+.properties article p {
+  font-size: 14px;
+  border-bottom: 1px solid #deddd4;
+  padding-bottom: 15px;
+  margin: 10px 0;
+}
+.properties small {
+  color: #536961;
+  line-height: 1.55;
+  font-size: 12px;
+}
+.properties .grid {
+  margin-top: 36px;
+  row-gap: 32px;
+}
+.life {
+  background: #e7ede4;
+}
+.life article {
+  border-color: #98a99b;
+}
+.life h3 {
+  margin-top: 30px;
+}
+.site .life p,
+.site .notes p {
+  font-size: 17px;
+  line-height: 1.8;
+}
+.notes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 6vw;
+}
+.notes b {
+  grid-column: 1/-1;
+}
+.notes h2 {
+  font-size: clamp(32px, 3vw, 58px);
+}
+.notes a:hover,
+.properties a:hover {
+  text-decoration: underline;
+}
+@media (max-width: 1100px) {
+  .site header {
+    flex-wrap: wrap;
+  }
+  .site nav {
+    order: 3;
+    width: 100%;
+  }
+}
+@media (max-width: 760px) {
+  .hero,
+  .notes {
+    display: flex;
+    flex-direction: column;
+  }
+  .site .hero > div {
+    padding: 36px 6vw 24px;
+    width: 100%;
+  }
+  .hero .photo {
+    min-height: 0;
+    height: 76vw;
+  }
+  .hero h1 {
+    margin-bottom: 0;
+  }
+  .hero p {
+    margin-block: 12px;
+  }
+  .site nav {
+    flex-wrap: nowrap;
+    overflow: auto;
+    padding: 8px 0;
+    gap: 20px;
+  }
+  .site header {
+    padding-block: 14px;
+  }
+  .site .market {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 20px 12px;
+  }
+  .market > div:first-child,
+  .market small,
+  .market p {
+    grid-column: 1/-1;
+  }
+  .market > div + div {
+    padding: 0;
+    border: 0;
+  }
+  .market h3 {
+    font-size: 30px;
+    margin-top: 6px;
+  }
+  .market small {
+    margin: 0;
+  }
+  .site .grid {
+    row-gap: 16px;
+  }
+  .life article {
+    padding-bottom: 0;
+  }
+}
+@media (max-width: 760px) {
+  .site nav {
+    display: grid;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 6px 8px;
+    overflow: visible;
+  }
+  .site nav a {
+    font-size: clamp(11px, 3.1vw, 13px);
+    white-space: normal;
   }
 }

@@ -3,11 +3,11 @@ import Head from "next/head";
 import type { GetServerSideProps } from "next";
 import { communities, sections, root } from "@/neighborhoods/catalog";
 import type { Community } from "@/neighborhoods/lotus";
-import { inventory } from "@/neighborhoods/feed";
+import { inventory, expanded } from "@/neighborhoods/feed";
 import { siteUrl } from "@/lib/config";
 import { IDX_DISCLAIMER } from "@/lib/idx";
 import type { Listing } from "@/lib/listings";
-import Scene from "@/neighborhoods/Scene";
+import Scene, { fallback } from "@/neighborhoods/Scene";
 import s from "@/neighborhoods/style.module.css";
 type Props = {
   c: Community;
@@ -18,7 +18,6 @@ type Props = {
   checked: string | null;
   count: number;
   median: number;
-  enabled: boolean;
   preview: boolean;
 };
 export const getServerSideProps: GetServerSideProps<Props> = async ({
@@ -31,8 +30,6 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({
   const k = parts.join("/"),
     single = parts.length === 2 && parts[0] === "homes";
   if (!single && !Object.hasOwn(sections(c), k)) return { notFound: true };
-  const enabled = process.env.COMMUNITY_IDX_CREDITS === "approved";
-  if (single && !enabled) return { notFound: true };
   const data =
     single || ["", "market", "homes"].includes(k)
       ? await inventory(c).catch(() => null)
@@ -43,14 +40,23 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({
   const median = count
     ? (prices[Math.floor(count / 2)] + prices[Math.floor((count - 1) / 2)]) / 2
     : 0;
-  const detail = single ? (all.find((h) => h.slug === parts[1]) ?? null) : null;
+  let detail = single ? (all.find((h) => h.slug === parts[1]) ?? null) : null;
   if (single && !detail) {
     if (data) return { notFound: true };
     res.statusCode = 503;
   }
+  if (detail) detail = await expanded(detail, c);
+  const preferred =
+    all.find(
+      (h) =>
+        h.photos.length && h.address.toLowerCase().includes(c.featuredStreet),
+    ) || all.find((h) => h.photos.length);
+  const ordered = preferred
+    ? [preferred, ...all.filter((h) => h.id !== preferred.id)]
+    : all;
   const homes =
-    enabled && (k === "homes" || !k)
-      ? all
+    k === "homes" || !k
+      ? ordered
           .slice(0, k ? undefined : 3)
           .map((h) => ({ ...h, photos: h.photos.slice(0, 1), description: "" }))
       : [];
@@ -66,7 +72,6 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({
         median,
         count,
         checked: data?.checkedAt ?? null,
-        enabled,
         preview: process.env.VERCEL_ENV !== "production",
       }),
     ),
@@ -135,7 +140,7 @@ export default function Page({
       Updated {h.updatedAt?.slice(0, 10)}
     </small>
   );
-  const source = <a href={c.source}>Community facts &amp; amenity source ↗</a>;
+  const source = <a href={c.source}>Community facts &amp; amenity source ›</a>;
   const home = !k;
   return (
     <div className={s.site}>
@@ -152,7 +157,9 @@ export default function Page({
           type: k === post ? "article" : "website",
           ...(detail?.photos[0]
             ? { image: detail.photos[0].url }
-            : { image: new URL("/images/neighborhood-scene.png", url).href }),
+            : {
+                image: homes[0]?.photos[0]?.url || new URL(fallback, url).href,
+              }),
         }).map(([p, v]) => (
           <meta key={p} property={"og:" + p} content={v} />
         ))}
@@ -165,7 +172,7 @@ export default function Page({
       </Head>
       <header>
         <a href={base} className={s.logo}>
-          ❧ {c.name}
+          {c.name}
         </a>
         <nav>
           {nav.map((n) => (
@@ -190,11 +197,11 @@ export default function Page({
               <h1>{c.name}</h1>
               <p>{c.intro}</p>
               <a className={s.button} href={link("homes")}>
-                Homes for sale &nbsp; ↗
+                Homes for sale &nbsp; ›
               </a>{" "}
               <a href={link("guide")}>Read the guide</a>
             </div>
-            <Scene />
+            <Scene base={base} home={homes[0]} />
           </div>
         ) : (
           <section>
@@ -224,7 +231,7 @@ export default function Page({
               </>
             ) : (
               <p>
-                Live figures are unavailable.{" "}
+                The market report could not refresh.{" "}
                 <a href="#reach">Ask for a current market report →</a>
               </p>
             )}
@@ -242,18 +249,36 @@ export default function Page({
           </section>
         )}
         {(home || k === "homes") && (
-          <section>
-            {home && <h2>Homes for sale</h2>}
+          <section className={s.properties}>
+            {home && (
+              <>
+                <b>On the market</b>
+                <h2>Homes for sale</h2>
+              </>
+            )}
             <div className={s.grid}>
               {homes.map((h) => (
                 <article key={h.id}>
                   <a href={link("homes/" + h.slug)}>
                     {h.photos[0] && (
-                      <img src={h.photos[0].url} alt={h.address} />
+                      <img
+                        loading="lazy"
+                        src={h.photos[0].url}
+                        alt={h.address}
+                      />
                     )}
                     <h3>{money(h.price)}</h3>
-                    {h.address} ↗
+                    {h.address} ›
                   </a>
+                  <p>
+                    {[
+                      h.beds && h.beds + " beds",
+                      h.baths && h.baths + " baths",
+                      h.sqft && h.sqft.toLocaleString("en-US") + " sq ft",
+                    ]
+                      .filter(Boolean)
+                      .join("  ·  ")}
+                  </p>
                   {credit(h)}
                 </article>
               ))}
@@ -261,7 +286,7 @@ export default function Page({
             {!homes.length && (
               <p>
                 {!checked
-                  ? "Live listings are temporarily unavailable."
+                  ? "The listing feed did not respond."
                   : !count
                     ? "No matching active homes at the last update."
                     : "Request the current list directly."}{" "}
@@ -306,7 +331,7 @@ export default function Page({
           </section>
         )}
         {(home || k === "amenities") && (
-          <section>
+          <section className={s.life}>
             {home && <h2>Life in {c.name}</h2>}
             <div className={s.grid}>
               {c.amenities.map(([a, d], i) => (
@@ -325,10 +350,10 @@ export default function Page({
           </section>
         )}
         {(home || k === "blog") && (
-          <section>
+          <section className={s.notes}>
             <b>Buyer notes</b>
             <h2>
-              <a href={link(post)}>{c.post.title} ↗</a>
+              <a href={link(post)}>{c.post.title} ›</a>
             </h2>
             <p>{c.post.paragraphs[0]}</p>
           </section>

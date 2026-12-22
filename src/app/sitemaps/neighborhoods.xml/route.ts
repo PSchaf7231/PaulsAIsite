@@ -4,8 +4,6 @@ import { siteUrl } from "@/lib/config";
 import { xmlResponse, urlset } from "@/server/listings/sitemaps";
 export const dynamic = "force-dynamic";
 export async function GET() {
-  if (process.env.COMMUNITY_IDX_CREDITS !== "approved")
-    return xmlResponse(urlset([]));
   try {
     const sets = await Promise.all(
       communities.map(async (c) =>

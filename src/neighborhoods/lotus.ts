@@ -3,6 +3,8 @@ export type Community = {
   slug: string;
   city: string;
   zip: string;
+  streets: string[];
+  featuredStreet: string;
   subdivisions: string[];
   source: string;
   intro: string;
@@ -16,6 +18,27 @@ export const lotus: Community = {
   city: "Boca Raton",
   zip: "33496",
   source: "https://www.bocaratonrealestate.com/lotus/",
+  featuredStreet: "wandering wave",
+  // Exact ZIP-scoped street variants verified against the linked Lotus inventory.
+  streets: [
+    "teton river road",
+    "teton river rd",
+    "rainbow fls trail",
+    "rainbow falls trail",
+    "rainbow fls trl",
+    "rainbow falls trl",
+    "wandering wave avenue",
+    "wandering wave ave",
+    "sparkling river road",
+    "sparkling river rd",
+    "new river falls",
+    "new river fls",
+    "skyward street",
+    "skyward st",
+    "aquavera way",
+    "paradise bay avenue",
+    "paradise bay ave",
+  ],
   subdivisions: [
     "Lotus",
     "LOTUS",

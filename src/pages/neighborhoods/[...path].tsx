@@ -1,5 +1,6 @@
 import { useState } from "react";
 import MadisonBubble from "@/components/madison-bubble";
+import bubble from "@/components/madison-pages.module.css";
 import Head from "next/head";
 import type { GetServerSideProps } from "next";
 import { communities, sections, root } from "@/neighborhoods/catalog";
@@ -499,7 +500,7 @@ export default function Page({
           <a href="sms:+15612557285">Text Paul</a>
         </div>
       </footer>
-      <div className={s.concierge}>
+      <div className={bubble.concierge}>
         <MadisonBubble
           open={madisonOpen}
           activation={0}

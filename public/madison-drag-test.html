@@ -8,6 +8,8 @@
 const panel=document.querySelector('section'), handle=document.querySelector('button');
 let offset=null;
 function move(x,y){
+ panel.style.right='auto';
+ panel.style.bottom='auto';
  panel.style.left=Math.max(0,Math.min(x,innerWidth-panel.offsetWidth))+'px';
  panel.style.top=Math.max(0,Math.min(y,innerHeight-panel.offsetHeight))+'px';
 }

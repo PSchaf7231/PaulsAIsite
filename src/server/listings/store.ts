@@ -6,7 +6,7 @@ import {fromSummary,withDetail,whereClause,orderClause,rankClause,normalizeMls,t
 
 let pool:Pool|undefined;
 export function readDatabase(){
- return pool??=new Pool({connectionString:process.env.DIRECT_URL||process.env.DATABASE_URL,max:3,connectionTimeoutMillis:3000,statement_timeout:8000,idleTimeoutMillis:10000});
+ return pool??=new Pool({connectionString:process.env.DIRECT_URL||process.env.DATABASE_URL,max:3,connectionTimeoutMillis:6000,statement_timeout:8000,idleTimeoutMillis:10000});
 }
 export async function closeReadDatabase(){await pool?.end();pool=undefined;}
 
@@ -28,11 +28,24 @@ const HOME_KEY=`CASE WHEN "address"='' THEN "listingKey" ELSE regexp_replace(low
 export async function searchStore(filters:ListingFilters,{limit,offset}:{limit:number;offset:number},checkedAt?:string){
  const where=whereClause(filters),rank=rankClause(filters,where.params.length),params=[...where.params,...(rank?.params??[]),limit,offset];
  const db=readDatabase();
- const [page,count]=await Promise.all([
-  db.query(`WITH m AS (SELECT "summary","address","price","listingKey","listedAt","sourceUpdatedAt",row_number() OVER (PARTITION BY ${HOME_KEY} ORDER BY "sourceUpdatedAt" DESC,"listingKey" ASC) AS "copy" FROM "MlsListing" WHERE ${where.sql}) SELECT "summary" FROM m WHERE "copy"=1 ORDER BY ${rank?rank.sql+', ':''}${orderClause(filters.sort)} LIMIT $${params.length-1} OFFSET $${params.length}`,params),
-  db.query(`SELECT count(DISTINCT (${HOME_KEY}))::int AS total FROM "MlsListing" WHERE ${where.sql}`,where.params)
- ]);
- return {listings:page.rows.map(r=>fromSummary(r.summary,checkedAt)) as Listing[],total:count.rows[0]?.total??0};
+ // Count the deduplicated homes in the same snapshot and connection as the cards.
+ // A cold search can reuse the connection from the freshness check.
+ const page=await db.query(`
+  WITH m AS (
+   SELECT "summary","address","price","listingKey","listedAt","sourceUpdatedAt",
+    row_number() OVER (PARTITION BY ${HOME_KEY} ORDER BY "sourceUpdatedAt" DESC,"listingKey" ASC) AS "copy"
+   FROM "MlsListing" WHERE ${where.sql}
+  )
+  SELECT "summary",count(*) OVER()::int AS total FROM m WHERE "copy"=1
+  ORDER BY ${rank?rank.sql+', ':''}${orderClause(filters.sort)} LIMIT $${params.length-1} OFFSET $${params.length}
+ `,params);
+ let total=page.rows[0]?.total??0;
+ // A page beyond the last match has no row to carry the window count.
+ if(offset>0&&!page.rowCount){
+  const count=await db.query(`SELECT count(DISTINCT (${HOME_KEY}))::int AS total FROM "MlsListing" WHERE ${where.sql}`,where.params);
+  total=count.rows[0].total;
+ }
+ return {listings:page.rows.map(r=>fromSummary(r.summary,checkedAt)) as Listing[],total};
 }
 
 // Map pins for one area: at most MAP_PIN_CAP compact tuples, the in-area count, overall totals and (without bounds) the extent

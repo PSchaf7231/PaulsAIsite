@@ -17,6 +17,7 @@ test("Buyer Page is linked once in the site footer only", async ({ page }) => {
 
 test("buyer choices, search, IDX credit and tour handoff", async ({ page }) => {
   const requests: URL[] = [];
+  await page.route("https://unpkg.com/**", (route) => route.abort());
   await page.route("**/api/buyer?*", (route) => {
     const url = new URL(route.request().url());
     requests.push(url);
@@ -69,13 +70,26 @@ test("buyer choices, search, IDX credit and tour handoff", async ({ page }) => {
   for (const name of ["Claire", "Marcus", "Madison"]) {
     await page.getByRole("button", { name: new RegExp("^" + name) }).click();
     await expect(page.getByText(name + " is standing by")).toBeVisible();
-    await expect(page.getByRole("link", { name: /Talk to / })).toHaveCount(1);
-    await expect(
-      page.getByRole("link", { name: "Talk to " + name }),
-    ).toHaveAttribute(
-      "href",
-      "https://www.pbrealestatepros.com/madison-drag-test.html",
+    const talk = button("Talk to " + name);
+    const widget = page.getByRole("dialog", { name: "Talk to Madison" });
+    await expect(page.getByRole("button", { name: /^Talk to / })).toHaveCount(1);
+    await expect(page.locator("iframe")).toHaveCount(0);
+    await talk.click();
+    await expect(widget).toBeInViewport({ ratio: 0.99 });
+    await expect(widget.locator("iframe")).toHaveAttribute(
+      "srcdoc",
+      /agent-id="cdb09e97-23af-4628-9df7-f8a270fb8265"/,
     );
+    expect(page.context().pages()).toHaveLength(1);
+    await expect(page).toHaveURL(/\/b\/jane$/);
+    const handle = button("Move Madison window");
+    const start = await widget.boundingBox();
+    await handle.press("ArrowUp");
+    await expect.poll(async () => (await widget.boundingBox())?.y).toBe(start!.y - 20);
+    if (name === "Madison") await handle.press("Escape");
+    else await button("Close Madison").click();
+    await expect(widget).toHaveCount(0);
+    await expect(talk).toBeFocused();
   }
   expect(requests).toHaveLength(1);
   await button("Love it").first().click();
@@ -120,12 +134,63 @@ test("buyer choices, search, IDX credit and tour handoff", async ({ page }) => {
   );
 });
 
+test("dragging the standalone Madison panel preserves its dimensions", async ({ page }) => {
+  await page.route("https://unpkg.com/**", (route) => route.abort());
+  await page.goto("/madison-drag-test.html");
+  const panel = page.locator("section");
+  const handle = page.getByRole("button", { name: /Move Madison window/ });
+  const before = (await panel.boundingBox())!;
+  await handle.press("ArrowUp");
+  const after = (await panel.boundingBox())!;
+  expect(after.height).toBe(before.height);
+  expect(after.y).toBe(before.y - 20);
+  const grip = (await handle.boundingBox())!;
+  await page.mouse.move(grip.x + 20, grip.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(50, 50, { steps: 5 });
+  await page.mouse.up();
+  const moved = (await panel.boundingBox())!;
+  expect(moved.x).toBeLessThan(after.x);
+  expect(moved.y).toBeLessThan(after.y);
+  expect(moved.height).toBe(before.height);
+  expect(moved.width).toBe(before.width);
+  expect(await panel.evaluate((el) => [el.style.right, el.style.bottom])).toEqual(["auto", "auto"]);
+});
+
+test("MLS search recovers from two transient failures without a tap", async ({ page }) => {
+  const requests: string[] = [];
+  await page.route("**/api/buyer?*", (r) => {
+    requests.push(r.request().url());
+    if (requests.length === 1) return r.fulfill({ status: 503 });
+    if (requests.length === 2) return r.abort("connectionreset");
+    return r.fulfill({
+      json: { homes: [], total: 0, checkedAt: "2026-01-10T13:00:00Z" },
+    });
+  });
+  await page.goto("/b/jane");
+  await expect(page.getByText(/No matches for these preferences/)).toBeVisible();
+  expect(requests).toHaveLength(3);
+  expect(new Set(requests).size).toBe(1);
+  await expect(page.getByRole("button", { name: "Try again" })).toHaveCount(0);
+});
+
+test("invalid search requests are not repeated", async ({ page }) => {
+  let attempts = 0;
+  await page.route("**/api/buyer?*", (r) => {
+    attempts++;
+    return r.fulfill({ status: 400 });
+  });
+  await page.goto("/b/jane");
+  await expect(page.locator("main").getByRole("alert")).toBeVisible();
+  expect(attempts).toBe(1);
+});
+
 test("an outage can be retried and an empty search is explicit", async ({
   page,
 }) => {
-  let unavailable = true;
+  let attempts = 0;
   await page.route("**/api/buyer?*", (r) =>
-    unavailable
+    ++attempts <= 3
       ? r.fulfill({ status: 503 })
       : r.fulfill({
           json: { homes: [], total: 0, checkedAt: "2026-01-10T13:00:00Z" },
@@ -135,10 +200,11 @@ test("an outage can be retried and an empty search is explicit", async ({
   await expect(page.locator("main").getByRole("alert")).toContainText(
     "unavailable",
   );
-  unavailable = false;
+  expect(attempts).toBe(3);
   await page.getByRole("button", { name: "Try again" }).click();
   await expect(
     page.getByText(/No matches for these preferences/),
   ).toBeVisible();
   await expect(page.locator("main article")).toHaveCount(0);
+  expect(attempts).toBe(4);
 });

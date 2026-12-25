@@ -11,6 +11,10 @@ import { readSession } from '../src/server/pax/store';
 beforeEach(()=>vi.stubEnv("PAX_SMS_MODE","twilio"));
 afterEach(()=>{vi.unstubAllEnvs();vi.unstubAllGlobals();});
 const input={name:'Test Visitor',email:'visitor@example.com',phone:'2025550123',wanted:'Delray under $600k',timeline:'60 days',smsConsent:true,emailConsent:true,purpose:'SEARCH' as const};
+// Compare every queued delivery, including duplicates and any unexpected integrations.
+function deliveries(state:ReturnType<typeof newState>){
+ return state.notifications.map(n=>n.integration ?? `${n.audience}:${n.channel}`).sort();
+}
 describe('interest and conversion',()=>{
  it('rejects empty or malformed contact before attempting storage',()=>{expect(captureSchema.safeParse({...input,email:'',phone:''}).success).toBe(false);expect(captureSchema.safeParse({...input,email:'',phone:'abc'}).success).toBe(false);expect(captureSchema.safeParse({...input,phone:''}).success).toBe(true);});
  it('offers after three unique views, a favorite, or a return visit, and respects dismissal',()=>{
@@ -26,10 +30,27 @@ describe('interest and conversion',()=>{
   const s=newState('a'.repeat(64));trackActivity(s,{kind:'favorite',slug:'delray-courtyard'});trackActivity(s,{kind:'search',filters:{area:'Delray Beach',maxPrice:600000}});
   captureLead(s,input);const id=s.lead?.id;captureLead(s,input);
   expect(s.lead?.id).toBe(id);expect(s.source).toBe('WEBSITE');expect(s.saved).toEqual(['delray-courtyard']);expect(s.preferences).toMatchObject({area:'Delray Beach',timeline:'60 days'});
-  expect(s.notifications).toHaveLength(5);expect(s.notifications.filter(n=>n.audience==='lead').map(n=>n.channel).sort()).toEqual(['email','sms']);expect(activitySummary(s).eligible).toBe(false);
+  expect(deliveries(s)).toEqual(['agent:email','agent:sms','lead:email','lead:sms']);
+  expect(activitySummary(s).eligible).toBe(false);
  });
  it('never interprets contact information as permission to automate messages',()=>{
-  const s=newState('a'.repeat(64));captureLead(s,{...input,smsConsent:false,emailConsent:false});expect(s.notifications).toHaveLength(3);expect(s.notifications.every(n=>n.audience==='agent')).toBe(true);
+  const s=newState('a'.repeat(64));
+  captureLead(s,{...input,smsConsent:false,emailConsent:false});
+  expect(deliveries(s)).toEqual(['agent:email','agent:sms']);
+ });
+ it.each([
+  {emailConsent:true,smsConsent:false,channel:'email'},
+  {emailConsent:false,smsConsent:true,channel:'sms'},
+ ])('limits follow-up to the consented $channel channel',({emailConsent,smsConsent,channel})=>{
+  const s=newState('a'.repeat(64));
+  captureLead(s,{...input,emailConsent,smsConsent});
+  expect(deliveries(s)).toEqual(['agent:email','agent:sms',`lead:${channel}`]);
+ });
+ it('keeps showing requests email-only in manual texting mode even with SMS consent',()=>{
+  vi.stubEnv('PAX_SMS_MODE','manual');
+  const s=newState('a'.repeat(64));
+  captureLead(s,{...input,purpose:'SHOWING',emailConsent:false});
+  expect(deliveries(s)).toEqual(['agent:email']);
  });
  it('delivers both channels independently and retries only the failed channel',async()=>{
   for(const [k,v] of Object.entries({PAX_NOTIFICATIONS:'both',RESEND_API_KEY:'test',RESEND_FROM:'pax@example.com',PAX_AGENT_EMAIL:'paul@example.com',PAX_AGENT_PHONE:'+15612557285',TWILIO_ACCOUNT_SID:'test',TWILIO_AUTH_TOKEN:'test',TWILIO_FROM_NUMBER:'+12025550199'}))vi.stubEnv(k,v);

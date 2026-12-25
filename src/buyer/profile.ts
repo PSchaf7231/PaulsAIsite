@@ -47,6 +47,7 @@ export const savedState = z.object({
   concierge: z.enum(["Madison", "Claire", "Marcus"]),
   search: preferences,
   feedback: z.record(
+    z.string(),
     z.union([
       z.literal("love"),
       z.object({ pass: z.enum(reasons).nullable() }),

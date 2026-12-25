@@ -5,6 +5,8 @@ import { type Preferences } from "./profile";
 type Matches = { homes: Listing[]; checkedAt: string; total: number };
 type Changes = { added: number; reduced: number };
 type Loaded = Matches & { query: string; changes: Changes | null };
+const retryDelays = [350, 1000];
+
 function changesSinceVisit(
   key: string,
   query: string,
@@ -45,17 +47,30 @@ export function useInventory(
   ).toString();
   useEffect(() => {
     if (!ready) return;
-    const controller = new AbortController();
+    const deadline = Date.now() + 18000;
+    let cancelled = false;
+    let controller: AbortController;
+    let retryTimer: number | undefined;
     setFailed(false);
-    async function load() {
+    async function load(attempt = 0) {
+      controller = new AbortController();
+      const timeout = window.setTimeout(
+        () => controller.abort(),
+        Math.min(12000, deadline - Date.now()),
+      );
+      let transient = true;
       try {
         const response = await fetch("/api/buyer?" + query, {
           signal: controller.signal,
           cache: "no-store",
         });
-        if (!response.ok) throw Error();
+        if (!response.ok) {
+          transient = response.status === 408 || response.status >= 500;
+          throw Error("Listing search failed");
+        }
         const data: Matches = await response.json();
-        if (controller.signal.aborted) return;
+        if (cancelled) return;
+        transient = false;
         const rank = (l: Listing) =>
           search.hoa === "Low HOA" && l.verifiedAmenities?.["no hoa"] ? 1 : 0;
         data.homes.sort(
@@ -71,14 +86,24 @@ export function useInventory(
         );
         setResult({ ...data, changes, query });
       } catch {
-        if (!controller.signal.aborted) {
+        if (cancelled) return;
+        const delay = retryDelays[attempt];
+        if (transient && delay !== undefined && Date.now() + delay < deadline) {
+          retryTimer = window.setTimeout(() => void load(attempt + 1), delay);
+        } else {
           setResult(null);
           setFailed(true);
         }
+      } finally {
+        window.clearTimeout(timeout);
       }
     }
     void load();
-    return () => controller.abort();
+    return () => {
+      cancelled = true;
+      window.clearTimeout(retryTimer);
+      controller.abort();
+    };
   }, [profileKey, ready, query, attempt, search.budget, search.hoa]);
   return {
     result: result?.query === query ? result : null,

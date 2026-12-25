@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Check,
   Heart,
@@ -11,6 +11,8 @@ import {
   SlidersHorizontal,
   Tag,
 } from "lucide-react";
+import MadisonBubble from "@/components/madison-bubble";
+import bubble from "@/components/madison-pages.module.css";
 import { money } from "@/lib/listings";
 import { IDX_DISCLAIMER } from "@/lib/idx";
 import {
@@ -25,7 +27,6 @@ import { EditSearch, Homes, type View } from "./Homes";
 import s from "./buyer.module.css";
 
 const disclosure = "AI Concierge — not a licensed real estate agent.";
-const callUrl = "https://www.pbrealestatepros.com/madison-drag-test.html";
 
 function Branding() {
   return (
@@ -46,6 +47,9 @@ function Concierge({
   onSelect: (name: keyof typeof team) => void;
 }) {
   const selected = team[choice];
+  const opener = useRef<HTMLButtonElement>(null);
+  const [activation, setActivation] = useState(0);
+  const openMadison = () => setActivation((n) => n + 1);
   return (
     <section className={s.section} aria-labelledby="team-title">
       <p className={s.eyebrow}>Your AI concierge team</p>
@@ -86,15 +90,31 @@ function Concierge({
           <h3>{choice} is standing by</h3>
           <p>{selected.topic}</p>
         </div>
-        <a
+        <button
+          ref={opener}
+          type="button"
           className={s.gold}
-          href={callUrl}
-          target="_blank"
-          rel="noopener noreferrer"
+          aria-haspopup="dialog"
+          aria-expanded={activation > 0}
+          onClick={openMadison}
         >
           <MessageCircle size={18} /> Talk to {choice}
-        </a>
+        </button>
       </div>
+      {activation > 0 && (
+        <div className={bubble.concierge}>
+          <MadisonBubble
+            open
+            activation={activation}
+            onOpen={openMadison}
+            onClose={() => {
+              setActivation(0);
+              opener.current?.focus({ preventScroll: true });
+            }}
+            onPageAction={() => {}}
+          />
+        </div>
+      )}
     </section>
   );
 }

@@ -47,6 +47,9 @@ describe.skipIf(!url)('MLS row storage against PostgreSQL',()=>{
   expect(r.listings.every((l,i,a)=>l.type==='SALE'&&l.price>=750000&&l.price<=9999999&&(!i||a[i-1].price<=l.price))).toBe(true);
   expect(r.listings[0].photos).toHaveLength(1);expect(r.listings[0].description).toBe('');
   const page2=await time('page 2',()=>service.searchInventory({type:'SALE',minPrice:750000,maxPrice:9999999,sort:'price-asc'},{limit:24,offset:24}));
+  expect(page2.total).toBe(r.total);
+  const beyond=await service.searchInventory({type:'SALE',minPrice:750000,maxPrice:9999999,sort:'price-asc'},{limit:24,offset:r.total});
+  expect(beyond).toMatchObject({mode:'live',total:r.total,listings:[],hasMore:false});
   expect(new Set([...r.listings,...page2.listings].map(l=>l.id)).size).toBe(48);
   const last=await service.searchInventory({type:'SALE',minPrice:750000,maxPrice:9999999,sort:'price-asc'},{limit:24,offset:Math.floor((r.total-1)/24)*24});expect(last.hasMore).toBe(false);
  });

@@ -1,5 +1,20 @@
 import { test, expect } from "@playwright/test";
 
+test("Buyer Page is linked once in the site footer only", async ({ page }) => {
+  await page.goto("/", { waitUntil: "commit" });
+  const link = page
+    .locator("footer")
+    .getByRole("link", { name: "Buyer Page", exact: true });
+  await expect(page.locator('a[href="/b/jane"]')).toHaveCount(1);
+  await expect(link).toHaveAttribute("href", "/b/jane");
+  await expect(link).toBeVisible();
+  await link.click();
+  await expect(page).toHaveURL(/\/b\/jane$/);
+  await expect(
+    page.getByRole("heading", { name: "Welcome back, Jane" }),
+  ).toBeVisible();
+});
+
 test("buyer choices, search, IDX credit and tour handoff", async ({ page }) => {
   const requests: URL[] = [];
   await page.route("**/api/buyer?*", (route) => {

@@ -22,7 +22,11 @@ export async function POST(req:Request){try{
  if(parsed.data.phone){const digits=parsed.data.phone.replace(/\D/g,'');if(!(digits.length===10||(digits.length===11&&digits.startsWith('1'))))throw new RequestError('Please enter a 10-digit phone number.');}
  const property='listing' in parsed.data&&parsed.data.listing?await leadProperty(parsed.data.listing.slug):undefined;
  const id=(await identity(true))!;
- const result=await withSession(id,state=>{if(state.events.filter(e=>e.kind==='lead_request').length>=5)throw new RequestError('Your request is already saved. Please contact Paul for further changes.',429);return captureLead(state,parsed.data,'WEBSITE',property);});
+ const input=parsed.data;
+ if(property?.forRent && input.intent==='BUYER')input.intent='RENTER';
+ if(property?.forRent===false && !input.intent)input.intent='BUYER';
+ const result=await withSession(id,state=>{if(state.events.filter(e=>e.kind==='lead_request').length>=5)throw new RequestError('Your request is already saved. Please contact Paul for further changes.',429);return captureLead(state,input,'WEBSITE',property);});
  after(async()=>{try{await flushNotifications(id);}catch{/* Durable worker retries. */}});
- return Response.json(result.value,{headers:{'Cache-Control':'no-store'}});
+ const buyerPage=result.state.preferences.intent==='BUYER'&&!property?.forRent;
+ return Response.json({...result.value,buyerPage},{headers:{'Cache-Control':'no-store'}});
 }catch(e){return routeError(e);}}

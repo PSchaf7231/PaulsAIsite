@@ -79,6 +79,7 @@ export function EditSearch({
           }
         }}
       >
+        <p>Check the suggested values before saving. We search within 10% of your target price. Timing and HOA are reminders only. Changes stay in this browser.</p>
         <label>
           City
           <select name="city" defaultValue={search.city}>

@@ -7,6 +7,7 @@ import {validUsPhone,PHONE_ERROR} from '@/lib/phone';
 export const OPEN_SHOWING_EVENT='open-showing-request';
 // Short showing request at the top of a listing page. Sends the home with the lead and thanks the visitor in place.
 export default function ShowingRequest({slug,address,sample=false}:{slug:string;address:string;sample?:boolean}){
+ const [buyer,setBuyer]=useState(false);
  const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState(''),[done,setDone]=useState('');
  const box=useRef<HTMLDivElement>(null),first=useRef<HTMLInputElement>(null);
  function show(){setOpen(true);requestAnimationFrame(()=>{box.current?.scrollIntoView({behavior:'smooth',block:'center'});first.current?.focus({preventScroll:true});});}
@@ -17,13 +18,13 @@ export default function ShowingRequest({slug,address,sample=false}:{slug:string;
   const phone=String(f.get('phone')||'');if(!validUsPhone(phone)){setError(PHONE_ERROR);return;}
   const day=String(f.get('day')||'');const dayLabel=day?new Date(`${day}T12:00:00`).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'}):'Flexible';
   setBusy(true);
-  try{await activityReady();const r=await fetch('/api/pax/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:f.get('name'),phone,email:f.get('email'),purpose:'SHOWING',intent:'BUYER',listing:{slug},preferredDay:dayLabel,smsConsent:f.get('sms')==='on',emailConsent:false,eventId:crypto.randomUUID(),analyticsConsent:analyticsConsent()})});const body=await r.json().catch(()=>({}));if(!r.ok)throw new Error(body.error||'Unable to send your request. Please try again.');marketingEvent('Lead',body.eventId);
+  try{await activityReady();const r=await fetch('/api/pax/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:f.get('name'),phone,email:f.get('email'),purpose:'SHOWING',intent:'BUYER',listing:{slug},preferredDay:dayLabel,smsConsent:f.get('sms')==='on',emailConsent:false,eventId:crypto.randomUUID(),analyticsConsent:analyticsConsent()})});const body=await r.json().catch(()=>({}));if(!r.ok)throw new Error(body.error||'Unable to send your request. Please try again.');setBuyer(!!body.buyerPage);marketingEvent('Lead',body.eventId);
    const name=String(f.get('name')||'').trim().split(' ')[0];setDone(`Thank you${name?`, ${name}`:''}. Paul has your showing request for ${address} and will confirm a time with you.`);}
   catch(err){setError(err instanceof Error?err.message:'Please try again.');}finally{setBusy(false);}
  }
  return <div className="showing-request" ref={box} id="request-showing">
   {!open&&!done&&<button type="button" className="btn" onClick={show}>Request a showing</button>}
-  {done&&<p className="showing-thanks" role="status">{done}</p>}
+  {done&&<p className="showing-thanks" role="status">{done} {buyer&&<a href="/b/me">Open my buyer page</a>}</p>}
   {open&&!done&&<form className="lead-form showing-form" onSubmit={submit}><h2>Request a showing</h2>
    <label>Home<input name="home" value={address} readOnly/></label>
    <label>Name<input ref={first} name="name" autoComplete="name" required maxLength={100}/></label>

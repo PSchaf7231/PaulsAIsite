@@ -1,15 +1,15 @@
 import { siteUrl } from "../../lib/config";
-import { createHash, randomBytes } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { PaxBusyError } from "./store";
-export const COOKIE="pax_visitor";
+import { COOKIE, visitorId } from "./visitor";
+export { COOKIE };
 export async function identity(create=false){
- const jar=await cookies();let token=jar.get(COOKIE)?.value;
- if(!token||! /^[a-f0-9]{64}$/.test(token)){
-  if(!create)return null;token=randomBytes(32).toString("hex");
+ const jar=await cookies();const id=visitorId(jar.get(COOKIE)?.value);
+ if(id || !create)return id;
+  const token=randomBytes(32).toString("hex");
   jar.set(COOKIE,token,{httpOnly:true,sameSite:"lax",secure:process.env.NODE_ENV==="production",path:"/",maxAge:60*60*24*30});
- }
- return createHash("sha256").update(token).digest("hex");
+ return visitorId(token);
 }
 export class RequestError extends Error{constructor(message:string,public status=400){super(message);}}
 export async function readBody(req:Request){

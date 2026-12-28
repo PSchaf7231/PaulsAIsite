@@ -129,6 +129,7 @@ export default function BuyerHome({ profile }: { profile: BuyerProfile }) {
   const [storage, setStorage] = useState<"loading" | "ready" | "unavailable">(
     "loading",
   );
+  const demo = profile.id === "jane";
   const [editing, setEditing] = useState(false);
   const key = "pb-buyer:v1:" + profile.id;
   useEffect(() => {
@@ -137,11 +138,12 @@ export default function BuyerHome({ profile }: { profile: BuyerProfile }) {
         JSON.parse(localStorage.getItem(key) ?? "null"),
       );
       if (data.success) setState(data.data);
+      else if (!demo) setEditing(true);
       setStorage("ready");
     } catch {
       setStorage("unavailable");
     }
-  }, [key]);
+  }, [key, demo]);
   useEffect(() => {
     if (storage !== "ready") return;
     try {
@@ -195,11 +197,12 @@ export default function BuyerHome({ profile }: { profile: BuyerProfile }) {
               <LockKeyhole size={14} /> Private home search <span>·</span>{" "}
               {search.city}
             </p>
+            {demo && <p>Sample page · <a style={{color:"inherit"}} href="/contact#lead-form">Choose Buying on Paul’s contact form to get your own page</a></p>}
             <h1>
               Welcome back, <em>{profile.firstName}</em>
             </h1>
             <div className={s.whatsNew}>
-              <h2>What's new since your last visit</h2>
+              <h2>{demo ? "What's new since your last visit" : "Your home search"}</h2>
             </div>
             <ul aria-live="polite">
               {!result ? (

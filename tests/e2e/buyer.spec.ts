@@ -5,8 +5,8 @@ test("Buyer Page is linked once in the site footer only", async ({ page }) => {
   const link = page
     .locator("footer")
     .getByRole("link", { name: "Buyer Page", exact: true });
-  await expect(page.locator('a[href="/b/jane"]')).toHaveCount(1);
-  await expect(link).toHaveAttribute("href", "/b/jane");
+  await expect(page.locator('a[href="/b/me"]')).toHaveCount(1);
+  await expect(link).toHaveAttribute("href", "/b/me");
   await expect(link).toBeVisible();
   await link.click();
   await expect(page).toHaveURL(/\/b\/jane$/);
@@ -208,3 +208,44 @@ test("an outage can be retried and an empty search is explicit", async ({
   await expect(page.locator("main article")).toHaveCount(0);
   expect(attempts).toBe(4);
 });
+
+test("Buying leads get their own page only in the submitting session", async ({page, browser, baseURL}) => {
+  await page.route("**/api/buyer?*", route => route.fulfill({
+    json: {homes: [], total: 0, checkedAt: new Date().toISOString()}
+  }));
+  await page.goto("/contact");
+  const form = page.locator("#lead-form form");
+  await form.locator('[name=name]').fill("Robin Example");
+  await form.locator('[name=email]').fill("robin@example.com");
+  await form.locator('[name=phone]').fill("5615550145");
+  await form.locator('[name=intent]').selectOption("Buying");
+  await form.getByRole("button", {name:"Send my request"}).click();
+  await page.getByRole("link", {name:"Open my buyer page"}).click({timeout:20000});
+  await expect(page).toHaveURL(/\/b\/me$/);
+  const dialog = page.getByRole("dialog", {name:"Your search preferences"});
+  await dialog.getByLabel("City").selectOption("Jupiter");
+  await dialog.getByRole("button", {name:"Save and search"}).click();
+  await expect(page.getByRole("heading",{name:/Robin/})).toBeVisible();
+  const response = await page.reload();
+  expect(response?.headers()["cache-control"]).toContain("no-store");
+  await expect(page.getByText("Jupiter", {exact:true}).first()).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+  const other = await browser.newPage({baseURL});
+  try {
+    await other.goto("/b/me?name=Robin");
+    await expect(other).toHaveURL(/\/b\/jane$/);
+    await expect(other.getByRole("heading",{name:/Jane/})).toBeVisible();
+  } finally { await other.close(); }
+});
+
+for (const intent of ["SELLER","RENTER"]) {
+  test(intent + " inquiries do not activate a buyer page", async ({page,baseURL}) => {
+    const response = await page.request.post("/api/pax/lead", {
+      headers: {Origin: baseURL!},
+      data: {intent, email:"test@example.com", name:"Casey"},
+    });
+    expect(await response.json()).toMatchObject({saved:true,buyerPage:false});
+    await page.goto("/b/me");
+    await expect(page).toHaveURL(/\/b\/jane$/);
+  });
+}

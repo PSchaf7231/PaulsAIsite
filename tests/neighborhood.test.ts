@@ -37,6 +37,17 @@ it("separates Boca Bridges from Lotus within 33496 and registers unique pages", 
     price: 1, attribution: "fixture", source: "BEACHESMLS",
     status: "ACTIVE", type: "SALE", propertyType: "HOUSE", isSample: false,
   } as Listing;
+  const streets = [
+    "Abruzzo Ave", "Benedetta Pl", "Biaggio Rd", "Brulee Breeze Way",
+    "Cappuccino Way", "Carretto Ct", "Chauvet Way", "Chianti Classico Ter",
+    "Dulcetto Ct", "Espresso Mnr", "Fiano Pl", "Ludovica Ln", "Macchiato Ave",
+    "Ponte Chiasso Dr", "Ristretto Trl", "Rosella Rd", "Santaluce Mnr", "Vescovato Way",
+  ];
+  for (const street of streets)
+    expect(matches({...row,address:"1 "+street+"."}, bocaBridges),street).toBe(true);
+  for (const street of ["Coral Cove Way", "Sauvignon Parkway", "Matisse Drive",
+    "Pierre Circle", "Beaujolais Avenue", "Middlebrook Way", "Grand Estates Way", "Cadena Drive"])
+    expect(matches({...row,address:"1 "+street}, bocaBridges),street).toBe(false);
   expect(matches(row, bocaBridges)).toBe(true);
   expect(matches(row, lotus)).toBe(false);
   expect(matches({...row, address:"1 Teton River Road"}, bocaBridges)).toBe(false);

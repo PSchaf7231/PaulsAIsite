@@ -91,6 +91,9 @@ export async function inventory(c: Community) {
         { community: { city, zip, subdivisions }, fullPhotos: true },
       );
       if (result.hasMore) throw Error("Incomplete inventory");
+      // Legal plats can also include nonresidential parcels such as guardhouses.
+      if (c.requireStreetOnSpark)
+        return { checkedAt: result.checkedAt, listings: result.listings.filter(h => matches(h, c)) };
       return result;
     }
   })();

@@ -12,7 +12,7 @@ import type { Listing } from "@/lib/listings";
 import Scene, { fallback } from "@/neighborhoods/Scene";
 import s from "@/neighborhoods/style.module.css";
 type Props = {
-  c: Community;
+  c: Pick<Community, "name" | "slug" | "city" | "intro" | "guide" | "amenities" | "post" | "source" | "sourceLabel">;
   k: string;
   url: string;
   homes: Listing[];
@@ -62,11 +62,12 @@ export const getServerSideProps: GetServerSideProps<Props> = async ({
           .slice(0, k ? undefined : 3)
           .map((h) => ({ ...h, photos: h.photos.slice(0, 1), description: "" }))
       : [];
+  const { name, city, intro, guide, amenities, post, source, sourceLabel } = c;
   const url = siteUrl() + root(c) + (k ? "/" + k : "");
   return {
     props: JSON.parse(
       JSON.stringify({
-        c,
+        c: { name, slug, city, intro, guide, amenities, post, source, sourceLabel },
         k,
         url,
         homes,
@@ -144,7 +145,7 @@ export default function Page({
       Updated {h.updatedAt?.slice(0, 10)}
     </small>
   );
-  const source = <a href={c.source}>Community facts &amp; amenity source ›</a>;
+  const source = <a href={c.source}>{c.sourceLabel ?? "Community facts & amenity source"} ›</a>;
   const home = !k;
   return (
     <div className={s.site}>

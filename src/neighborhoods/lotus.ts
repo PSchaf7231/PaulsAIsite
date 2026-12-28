@@ -4,9 +4,11 @@ export type Community = {
   city: string;
   zip: string;
   streets: string[];
+  requireStreetOnSpark?: boolean;
   featuredStreet: string;
   subdivisions: string[];
   source: string;
+  sourceLabel?: string;
   intro: string;
   guide: string[];
   amenities: [string, string][];

@@ -165,7 +165,7 @@ export default function Page({
           ...(detail?.photos[0]
             ? { image: detail.photos[0].url }
             : {
-                image: homes[0]?.photos[0]?.url || new URL(artwork(c.slug), url).href,
+                image: new URL(artwork(c.slug), url).href,
               }),
         }).map(([p, v]) => (
           <meta key={p} property={"og:" + p} content={v} />
@@ -216,7 +216,7 @@ export default function Page({
               </a>{" "}
               <a href={link("guide")}>Read the guide</a>
             </div>
-            <Scene base={base} home={homes[0]} />
+            <Scene slug={c.slug} />
           </div>
         ) : (
           <section>

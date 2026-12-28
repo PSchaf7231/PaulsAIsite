@@ -158,42 +158,28 @@
   isolation: isolate;
   display: flex;
   align-items: center;
+  gap: 28px;
   min-height: clamp(560px, 46vw, 780px);
   padding: 68px var(--edge) 120px;
   background: var(--paper);
 }
-.photo,
-.photo img,
-.photo:after {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
 .photo {
-  z-index: -1;
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  border-radius: 16px;
+  overflow: hidden;
 }
 .photo img {
-  object-fit: cover;
-  object-position: center 49%;
-}
-.photo:after {
-  content: "";
-  background:
-    linear-gradient(
-      90deg,
-      #0a1628d9 0%,
-      #0a1628a6 34%,
-      #0a162826 62%,
-      #0a162800 80%
-    ),
-    linear-gradient(0deg, #0a162899 0%, #0a162800 30%);
+  height: auto;
+  display: block;
+  width: 100%;
 }
 .photo figcaption {
   position: absolute;
   z-index: 1;
-  bottom: 95px;
-  right: var(--edge);
+  bottom: 10px;
+  right: 10px;
   color: white;
   background: #0a162899;
   border: 1px solid #ffffff25;
@@ -443,24 +429,11 @@
     padding: 11px 12px;
   }
   .hero {
-    min-height: 600px;
-    align-items: flex-end;
-    padding: 180px var(--edge) 109px;
+    flex-direction: column-reverse;
+    align-items: stretch;
+    padding: 24px var(--edge) 65px;
   }
-  .photo:after {
-    background: linear-gradient(
-      0deg,
-      #0a1628eb 0%,
-      #0a1628b3 55%,
-      #0a162840 100%
-    );
-  }
-  .photo figcaption {
-    bottom: 55px;
-    right: auto;
-    left: var(--edge);
-    font-size: 11px;
-  }
+  .photo {flex: none}
   .hero p {
     font-size: 17px;
     margin: 10px 0 22px;
@@ -528,8 +501,8 @@
 
 /* Keep longer neighborhood names readable alongside the navigation. */
 .site .logo {font-size:clamp(15px,1.35vw,22px);max-width:18em;line-height:1.3;text-wrap:balance}
-.site .hero h1 {font-size:clamp(42px,6.8vw,112px);text-wrap:balance}
-.site .hero > div {min-width:0}
+.site .hero h1 {font-size:clamp(38px,4.2vw,78px);text-wrap:balance}
+.site .hero > div {min-width:0;flex:0 1 40%}
 @media(max-width:800px){
   .site .logo {max-width:calc(100% - 84px)}
   .site .hero h1 {font-size:clamp(36px,10.5vw,68px)}

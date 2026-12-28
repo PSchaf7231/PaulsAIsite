@@ -1,13 +1,13 @@
-export const cards: Record<string, [string, string]> = {
-  lotus: ["Contemporary homes", "coastal-home.webp"],
-  "boca-bridges": ["Clubhouse & lakes", "hero-palm-beach-dusk.webp"],
-  "lotus-palm": ["Courts & pools", "communities/boca-raton.jpg"],
-  "lotus-edge": ["Newer homes", "hero-glass-jupiter.webp"],
-  "the-oaks": ["Gated estates", "communities/palm-beach-gardens.jpg"],
-  "woodfield-country-club": ["Membership required", "communities/west-palm-beach.jpg"],
-  "the-sanctuary": ["Marina & waterfront", "communities/jupiter.webp"],
-  "royal-palm-yacht-and-country-club": ["Optional club membership", "communities/palm-beach.jpg"],
+export const cards: Record<string, string> = {
+  lotus: "Contemporary homes",
+  "boca-bridges": "Clubhouse & lakes",
+  "lotus-palm": "Courts & pools",
+  "lotus-edge": "Newer homes",
+  "the-oaks": "Gated estates",
+  "woodfield-country-club": "Membership required",
+  "the-sanctuary": "Marina & waterfront",
+  "royal-palm-yacht-and-country-club": "Optional club membership",
 };
-export function artwork(slug:string) {
-  return "/images/" + (cards[slug]?.[1] ?? "hero-palm-beach-dusk.webp");
+export function artwork(slug: string, width: 640 | 1440 = 1440) {
+  return cards[slug] ? `/images/neighborhoods/${slug}-${width}.webp` : "/images/hero-palm-beach-dusk.webp";
 }

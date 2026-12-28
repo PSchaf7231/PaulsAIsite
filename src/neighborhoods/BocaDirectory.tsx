@@ -4,7 +4,7 @@ import { inventory } from "./feed";
 import { IDX_DISCLAIMER } from "@/lib/idx";
 import s from "./directory.module.css";
 
-import { cards, artwork } from "./art";
+import { cards } from "./art";
 import CardPhoto from "./CardPhoto";
 const price = new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0});
 
@@ -20,11 +20,10 @@ export function BocaCards({batches=[]}:{batches?:(Awaited<ReturnType<typeof inve
     <h2 id="boca-title">Explore Boca Raton neighborhoods</h2>
     <div className={s.grid}>
       {neighborhoods.map((c,i) => {
-        const label = cards[c.slug]?.[0] ?? c.city;
+        const label = cards[c.slug] ?? c.city;
         const homes = batches[i]?.listings;
-        const featured = homes?.find(h => h.photos[0]?.url && h.office);
         return <a href={root(c)} key={c.slug} className={s.card}>
-          <CardPhoto key={featured?.id ?? c.slug} src={featured?.photos[0].url} office={featured?.office} fallback={artwork(c.slug)}/>
+          <CardPhoto slug={c.slug}/>
           <div className={s.copy}>
             <span>{label}</span>
             <h3>{c.name}</h3>

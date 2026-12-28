@@ -7,10 +7,15 @@ export default function BuyerSignIn() {
   const [busy,setBusy] = useState(false);
   const [message,setMessage] = useState("");
   useEffect(() => {
-    if (location.hash.length > 1) {
+    function readLink() {
+      if (location.hash.length <= 1) return;
+      setMessage("");
       setToken(location.hash.slice(1));
       history.replaceState(history.state,"",location.pathname);
     }
+    readLink();
+    window.addEventListener("hashchange",readLink);
+    return () => window.removeEventListener("hashchange",readLink);
   },[]);
   return <main className={s.root} style={{display:"grid",placeItems:"center"}}>
     <Head>

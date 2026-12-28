@@ -6,6 +6,7 @@ import {analyticsConsent,marketingEvent} from '@/lib/marketing-events';
 import { track,activityReady } from '@/lib/activity-client';
 export default function LeadConversion({live=false}:{live?:boolean}){
  const pathname=usePathname()??'/';
+ const [buyer,setBuyer]=useState(false);
  const [open,setOpen]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[sent,setSent]=useState(false);
  const listingSlug=/^\/listings\/([a-z0-9-]{1,240})$/.exec(pathname)?.[1];
  useEffect(()=>{
@@ -19,7 +20,7 @@ export default function LeadConversion({live=false}:{live?:boolean}){
  useEffect(()=>{setSent(false);setMessage('');},[pathname]);
  async function submit(e:React.FormEvent<HTMLFormElement>){
   e.preventDefault();setBusy(true);setMessage('');const f=new FormData(e.currentTarget);
-  try{await activityReady();const r=await fetch('/api/pax/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:f.get('email'),purpose:'CONTACT',...(listingSlug?{listing:{slug:listingSlug}}:{}),smsConsent:false,emailConsent:false,eventId:crypto.randomUUID(),analyticsConsent:analyticsConsent()})});const body=await r.json();if(!r.ok)throw new Error(body.error);marketingEvent('Lead',body.eventId);if(listingSlug){setSent(true);setOpen(false);setMessage('Thank you. Paul has your request about this home and will follow up personally.');}else window.location.assign('/thank-you');}
+  try{await activityReady();const r=await fetch('/api/pax/lead',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:f.get('email'),purpose:'CONTACT',...(listingSlug?{listing:{slug:listingSlug}}:{}),smsConsent:false,emailConsent:false,eventId:crypto.randomUUID(),analyticsConsent:analyticsConsent()})});const body=await r.json();if(!r.ok)throw new Error(body.error);marketingEvent('Lead',body.eventId);if(listingSlug){setBuyer(!!body.buyerPage);setSent(true);setOpen(false);setMessage('Thank you. Paul has your request about this home and will follow up personally.');}else window.location.assign('/thank-you');}
   catch(e){setMessage(e instanceof Error?e.message:'Please try again.');}finally{setBusy(false);}
  }
  function dismiss(){setOpen(false);void track({kind:'dismiss'});}
@@ -30,6 +31,6 @@ export default function LeadConversion({live=false}:{live?:boolean}){
    <label>Email<input name="email" type="email" autoComplete="email" required maxLength={254}/></label>
    <p className="pax-fine">Submitting saves your contact details and browsing history for Paul’s personal follow-up. <Link href="/privacy">Privacy</Link>. {!live&&"Fictional sample properties cannot be toured. "}All appointments require confirmation.</p>
    <div className="lead-form-actions"><button className="btn" disabled={busy}>{busy?'Saving…':'Send my request'}</button><Link className="btn outline" href="/listings" onClick={dismiss}>Keep browsing</Link></div>
-  </form>}{message&&<p role="status">{message}</p>}</div>
+  </form>}{message&&<p role="status">{message} {sent&&buyer&&<a href="/b/me">Open my buyer page</a>}</p>}</div>
  </section>;
 }

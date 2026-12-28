@@ -1,7 +1,7 @@
 import Head from "next/head";
 import type { GetServerSideProps } from "next";
 import BuyerHome from "@/buyer/BuyerHome";
-import { jane } from "@/buyer/profile";
+import { jane, type BuyerProfile } from "@/buyer/profile";
 
 // Jane is fictional. All visitors see public inventory. Never resolve a buyer from a URL name.
 export const getServerSideProps: GetServerSideProps = async ({ res }) => {
@@ -11,7 +11,7 @@ export const getServerSideProps: GetServerSideProps = async ({ res }) => {
   return { props: {} };
 };
 
-export default function JanePage() {
+export default function JanePage({ profile = jane }: { profile?: BuyerProfile }) {
   return (
     <>
       <Head>
@@ -21,7 +21,7 @@ export default function JanePage() {
         <link rel="preload" as="image" href="/buyer/hero-dusk.webp" />
         <style>{"body{margin:0}"}</style>
       </Head>
-      <BuyerHome profile={jane} key={jane.id} />
+      <BuyerHome profile={profile} key={profile.id} />
     </>
   );
 }

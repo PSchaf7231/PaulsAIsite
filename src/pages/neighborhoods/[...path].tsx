@@ -93,6 +93,7 @@ export default function Page({
 }: Props) {
   const [madisonOpen, setMadisonOpen] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [buyer, setBuyer] = useState(false);
   const [status, setStatus] = useState("");
   const base = root(c),
     link = (path: string) => base + "/" + path,
@@ -413,8 +414,10 @@ export default function Page({
                       analyticsConsent: false,
                     }),
                   });
-                  if (!response.ok || !(await response.json()).saved)
+                  const result = await response.json();
+                  if (!response.ok || !result.saved)
                     throw Error();
+                  setBuyer(!!result.buyerPage);
                   setStatus("Request saved.");
                 } catch {
                   setStatus(
@@ -468,6 +471,7 @@ export default function Page({
                 Send request
               </button>
               <div role="status">{status}</div>
+              {buyer && <a className={s.button} href="/b/me">Open my buyer page</a>}
             </form>
           </section>
         )}

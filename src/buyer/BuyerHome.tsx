@@ -129,6 +129,7 @@ export default function BuyerHome({ profile }: { profile: BuyerProfile }) {
   const [storage, setStorage] = useState<"loading" | "ready" | "unavailable">(
     "loading",
   );
+  const [logoutError,setLogoutError] = useState(false);
   const demo = profile.id === "jane";
   const [editing, setEditing] = useState(false);
   const key = "pb-buyer:v1:" + profile.id;
@@ -197,6 +198,17 @@ export default function BuyerHome({ profile }: { profile: BuyerProfile }) {
               <LockKeyhole size={14} /> Private home search <span>·</span>{" "}
               {search.city}
             </p>
+            {profile.emailSession ? <button type="button" onClick={async () => {
+              try {
+                const response = await fetch("/api/buyer/access", {
+                  method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"logout"}),
+                });
+                if (!response.ok) throw Error();
+                location.replace("/b/sign-in");
+              } catch { setLogoutError(true); }
+            }}>Sign out of email session</button> :
+              <a style={{color:"inherit",textDecoration:"underline"}} href="/b/sign-in">Sign in with email</a>}
+            {logoutError && <p role="alert">Sign-out failed. Please try again.</p>}
             {demo && <p>Sample page · <a style={{color:"inherit"}} href="/contact#lead-form">Choose Buying on Paul’s contact form to get your own page</a></p>}
             <h1>
               Welcome back, <em>{profile.firstName}</em>

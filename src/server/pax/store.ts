@@ -65,3 +65,20 @@ export async function withSession<T>(id:string,fn:(state:PaxState,checkpoint:()=
  }finally{await client.paxConversation.updateMany({where:{id,leaseToken:token},data:{leaseToken:null,leaseUntil:null}});}
 }
 export async function closePaxDb(){await globalDb.paxDb?.$disconnect();}
+
+// Use the indexed lead identity for redemption. Never create a conversation
+// from a selector supplied by an unauthenticated link.
+export async function buyerSessionId(leadId: string) {
+ if (local()) return (await listSessions()).find(s => s.lead?.id === leadId)?.id;
+ return (await db().paxLead.findUnique({where:{id:leadId},select:{conversationId:true}}))?.conversationId;
+}
+
+export async function recentEmailSessions(email: string) {
+ if (local()) return (await listSessions()).filter(s => s.lead?.email === email)
+   .sort((a,b) => b.createdAt.localeCompare(a.createdAt)).slice(0,10);
+ const rows = await db().paxLead.findMany({
+   where:{email}, orderBy:{createdAt:"desc"}, take:10,
+   select:{conversation:{select:{data:true}}},
+ });
+ return rows.map(row => row.conversation.data as unknown as PaxState);
+}

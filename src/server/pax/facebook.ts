@@ -1,3 +1,4 @@
+import { buyerForm, sendBuyerLink } from "../buyer-access";
 import { createHash,createHmac,timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { withSession,readSession } from './store';
@@ -30,7 +31,7 @@ export async function receiveFacebook(body:unknown){
 }
 const graphLead=z.object({id:numeric,form_id:numeric,created_time:z.string().optional(),ad_id:numeric.optional(),field_data:z.array(z.object({name:z.string(),values:z.array(z.string())}))});
 export async function processFacebook(id:string,fetcher:typeof fetch=fetch){
- await withSession(id,async(state,checkpoint)=>{
+ const result=await withSession(id,async(state,checkpoint)=>{
   const job=state.facebook;if(!job||job.status!=='pending'||Date.parse(job.nextAttemptAt)>Date.now())return;
   const token=process.env.FACEBOOK_PAGE_ACCESS_TOKEN,secret=process.env.FACEBOOK_APP_SECRET,version=process.env.FACEBOOK_GRAPH_VERSION;
   if(!token||!secret||!version||!/^v\d+\.\d+$/.test(version))return;
@@ -40,11 +41,17 @@ export async function processFacebook(id:string,fetcher:typeof fetch=fetch){
    const lead=graphLead.parse(await response.json());if(lead.id!==job.leadId||lead.form_id!==job.formId)throw new Error('Lead mismatch');
    const fields=Object.fromEntries(lead.field_data.map(f=>[f.name,f.values[0]||'']));
    const consent=(name:string|undefined)=>!!name&&/^(yes|true|1)$/i.test(fields[name]?.trim()||'');
-   captureLead(state,{name:(fields.full_name||[fields.first_name,fields.last_name].filter(Boolean).join(' ')||'Facebook visitor').slice(0,100),email:fields.email?.slice(0,254),phone:fields.phone_number?.slice(0,30),wanted:(fields[process.env.FACEBOOK_INTEREST_FIELD||'looking_for']||'Palm Beach County homes').slice(0,600),timeline:(fields[process.env.FACEBOOK_TIMELINE_FIELD||'timeline']||'Not provided').slice(0,100),emailConsent:consent(process.env.FACEBOOK_EMAIL_CONSENT_FIELD),smsConsent:consent(process.env.FACEBOOK_SMS_CONSENT_FIELD),purpose:'CALL'},'FACEBOOK_FORM');
+   captureLead(state,{intent:buyerForm(job.formId)?'BUYER':undefined,name:(fields.full_name||[fields.first_name,fields.last_name].filter(Boolean).join(' ')||'Facebook visitor').slice(0,100),email:fields.email?.slice(0,254),phone:fields.phone_number?.slice(0,30),wanted:(fields[process.env.FACEBOOK_INTEREST_FIELD||'looking_for']||'Palm Beach County homes').slice(0,600),timeline:(fields[process.env.FACEBOOK_TIMELINE_FIELD||'timeline']||'Not provided').slice(0,100),emailConsent:consent(process.env.FACEBOOK_EMAIL_CONSENT_FIELD),smsConsent:consent(process.env.FACEBOOK_SMS_CONSENT_FIELD),purpose:'CALL'},'FACEBOOK_FORM');
    job.fieldData=fields;job.submittedAt=lead.created_time;job.adId=lead.ad_id;job.lastError=undefined;job.status='processed';event(state,'facebook_processed',job.leadId);
   }catch{job.lastError='Could not retrieve or validate this lead. Check Page token, lead access, form mapping and contact fields.';job.attempts++;job.status=job.attempts>=10?'failed':'pending';job.nextAttemptAt=new Date(Date.now()+Math.min(3600000,30000*2**job.attempts)).toISOString();}
   // Commit lead, consent and all deliveries together through withSession's transaction.
   void checkpoint;
+  if(job.status==="processed" && state.preferences.intent==="BUYER" && state.communicationConsent?.email)
+   return state.lead?.email;
  });
+ if(result.value && process.env.FACEBOOK_BUYER_INVITES==="true"){
+  try{await sendBuyerLink(result.value, fetcher, id);}
+  catch{console.error("Buyer invitation failed. The buyer can request a fresh link.");}
+ }
  await flushNotifications(id);
 }

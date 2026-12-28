@@ -59,6 +59,7 @@ export type BuyerState = z.infer<typeof savedState>;
 export interface BuyerProfile {
   id: string;
   firstName: string;
+  emailSession?: boolean;
   search: Preferences;
 }
 export const jane: BuyerProfile = {

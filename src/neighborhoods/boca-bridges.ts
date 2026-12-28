@@ -8,7 +8,6 @@ export const bocaBridges: Community = {
   source: "https://www.grsmgt.com/association/boca-bridges/",
   featuredStreet: "brulee breeze",
   // The synchronized feed has street addresses but no subdivision field.
-  requireStreetOnSpark: true,
   streets: [
     "abruzzo avenue", "abruzzo ave",
     "benedetta place", "benedetta pl",

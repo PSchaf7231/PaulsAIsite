@@ -1,5 +1,5 @@
 import { bocaBridges } from "../src/neighborhoods/boca-bridges";
-import { pages, root } from "../src/neighborhoods/catalog";
+import { communities, pages, root } from "../src/neighborhoods/catalog";
 import { expect, it } from "vitest";
 import { matches } from "../src/neighborhoods/feed";
 import { lotus } from "../src/neighborhoods/lotus";
@@ -20,7 +20,7 @@ it("keeps the original Lotus separate from other homes sharing its ZIP", () => {
   } as Listing;
   expect(matches(row, lotus)).toBe(true);
   for (const changes of [
-    { address: "1 Laurel Falls Drive" },
+    { address: "1 Dulcetto Court" },
     { address: "1 Teton River Road Extension" },
     { postalCode: "33434" },
     { type: "RENT" as const },
@@ -55,4 +55,28 @@ it("separates Boca Bridges from Lotus within 33496 and registers unique pages", 
   expect(matches({...row, address:"1 Ludovica Lane Extension"}, bocaBridges)).toBe(false);
   expect(pages.filter(path => path.startsWith(root(bocaBridges)))).toHaveLength(8);
   expect(new Set(pages).size).toBe(pages.length);
+});
+
+it("registers eight Boca neighborhoods with distinct routes and isolated home matches", () => {
+  expect(communities).toHaveLength(8);
+  expect(pages).toHaveLength(64);
+  const examples = [
+    ["lotus","Laurel Falls Drive"], ["boca-bridges","Dulcetto Ct"],
+    ["lotus-palm","Bandon Dunes Rd"], ["lotus-edge","Tulip Leaf Ct"],
+    ["the-oaks","Middlebrook Way"], ["woodfield-country-club","W Regency Circle"],
+    ["the-sanctuary","Ibis Point Cir"], ["royal-palm-yacht-and-country-club","Sabal Palm Drive"],
+  ];
+  const row = { city:"Boca Raton", source:"BEACHESMLS", price:1, attribution:"fixture",
+    type:"SALE", propertyType:"HOUSE", status:"ACTIVE", isSample:false } as Listing;
+  for (const [slug,street] of examples) {
+    const c = communities.find(x => x.slug === slug)!;
+    const listing = {...row,address:"1 "+street,postalCode:c.zip,subdivision:"Regents Square"};
+    expect(communities.filter(x=>matches(listing,x))).toEqual([c]);
+  }
+  const club = communities.find(x=>x.slug==="woodfield-country-club")!;
+  const town = {...row,address:"1 NW 39th Way",postalCode:club.zip,propertyType:"TOWNHOUSE",subdivision:"Cambridge Park"};
+  expect(matches(town,club)).toBe(true);
+  expect(matches({...town,propertyType:"VILLA"},club)).toBe(true);
+  expect(matches({...town,subdivision:undefined},club)).toBe(false);
+  expect(matches({...town,address:"1 Windsor Pl",subdivision:"Woodfield Hunt Club II"},club)).toBe(false);
 });

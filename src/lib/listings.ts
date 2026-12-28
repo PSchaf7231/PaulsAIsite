@@ -1,7 +1,7 @@
 import {parseTextQuery,textQueryMatches,exactStreetMatch} from "./text-search";
 export type ListingType = "SALE" | "RENT" | "COMMERCIAL";
 export type Listing = {
- listedAt?:string;mlsNumber?:string;office?:string;updatedAt?:string;checkedAt?:string;missingFields?:string[];
+ subdivision?:string; listedAt?:string;mlsNumber?:string;office?:string;updatedAt?:string;checkedAt?:string;missingFields?:string[];
  propertyType?:string; verifiedAmenities?:Record<string,boolean>;
  id: string; slug: string; title: string; address: string; city: string; postalCode: string;
  price: number; beds: number; baths: number; sqft: number; latitude: number|null; longitude: number|null;

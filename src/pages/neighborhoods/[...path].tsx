@@ -9,7 +9,8 @@ import { inventory, expanded } from "@/neighborhoods/feed";
 import { siteUrl } from "@/lib/config";
 import { IDX_DISCLAIMER } from "@/lib/idx";
 import type { Listing } from "@/lib/listings";
-import Scene, { fallback } from "@/neighborhoods/Scene";
+import { artwork } from "@/neighborhoods/art";
+import Scene from "@/neighborhoods/Scene";
 import s from "@/neighborhoods/style.module.css";
 type Props = {
   c: Pick<Community, "name" | "slug" | "city" | "intro" | "guide" | "amenities" | "post" | "source" | "sourceLabel">;
@@ -164,7 +165,7 @@ export default function Page({
           ...(detail?.photos[0]
             ? { image: detail.photos[0].url }
             : {
-                image: homes[0]?.photos[0]?.url || new URL(fallback, url).href,
+                image: homes[0]?.photos[0]?.url || new URL(artwork(c.slug), url).href,
               }),
         }).map(([p, v]) => (
           <meta key={p} property={"og:" + p} content={v} />
@@ -207,7 +208,7 @@ export default function Page({
         {home ? (
           <div className={s.hero}>
             <div>
-              <b>{c.city} &nbsp; / &nbsp; Florida</b>
+              <b><a href="/communities/boca-raton#neighborhoods">← {c.city} neighborhoods</a></b>
               <h1>{c.name}</h1>
               <p>{c.intro}</p>
               <a className={s.button} href={link("homes")}>
@@ -238,7 +239,7 @@ export default function Page({
                   Median asking price<h3>{count ? money(median) : "—"}</h3>
                 </div>
                 <small>
-                  BeachesMLS · Matching resales
+                  BeachesMLS · Matching listings
                   <br />
                   {stamp}
                 </small>

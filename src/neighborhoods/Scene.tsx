@@ -1,6 +1,6 @@
 import type { Listing } from "@/lib/listings";
 import styles from "./style.module.css";
-export const fallback = "/images/hero-palm-beach-dusk.webp";
+import { artwork } from "./art";
 export default function Scene({
   home,
   base,
@@ -8,6 +8,7 @@ export default function Scene({
   home?: Listing;
   base: string;
 }) {
+  const fallback = artwork(base.split("/").pop()!);
   const photo = home?.photos[0];
   return (
     <figure className={styles.photo}>
@@ -17,13 +18,13 @@ export default function Scene({
         alt={
           photo && home
             ? home.address
-            : "Contemporary poolside home at dusk, illustrative photograph"
+            : "Illustrative image"
         }
         onError={(e) => {
           const img = e.currentTarget;
           if (img.getAttribute("src") !== fallback) {
             img.src = fallback;
-            img.alt = "Illustrative poolside home";
+            img.alt = "Illustrative image";
             img.parentElement!.querySelector("figcaption")!.textContent =
               "Illustrative image";
           }

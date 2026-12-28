@@ -28,7 +28,7 @@ Inland — meaning the communities west of the Intracoastal, and especially the 
 
 The maintenance picture is gentler too: no salt air chewing on your equipment, no seawall, and insurance that usually comes in lower than a comparable home on the water. And plenty of inland homes sit on lakes, so "inland" doesn't have to mean giving up a water view — it can mean a lake view without oceanfront costs.
 
-What you give up is the ocean itself and the east side's character — the older neighborhoods, the downtowns of Delray Beach and Boca Raton close by, and the ability to walk to the beach. For some people that trade is unthinkable. For others, it's the smartest money they ever spent. Both are right.
+What you give up is the ocean itself and the east side's character — the older communities, the downtowns of Delray Beach and Boca Raton close by, and the ability to walk to the beach. For some people that trade is unthinkable. For others, it's the smartest money they ever spent. Both are right.
 
 ### How to decide
 

@@ -13,10 +13,10 @@ export const team = {
     topic: "Talk through your search and plan your next step with Paul.",
   },
   Claire: {
-    role: "Neighborhoods & Lifestyle",
+    role: "Communities & Lifestyle",
     image: "/buyer/claire.webp",
     topic:
-      "Explore neighborhoods and what life there might feel like with Madison.",
+      "Explore communities and what life there might feel like with Madison.",
   },
   Marcus: {
     role: "Numbers, HOA & Comps",

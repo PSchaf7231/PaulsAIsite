@@ -2,13 +2,13 @@ Delray Beach has a split personality, and that's exactly why people love it. On 
 
 ### Downtown and the beach area
 
-East of I-95, and especially east of the Intracoastal, Delray is the older Florida town: smaller lots, a mix of historic cottages, renovated ranches, newer builds tucked onto old streets, and condos along the beach and the waterway. Neighborhoods near Atlantic Avenue put you on foot to restaurants, coffee, the beach, and the tennis center. People pay for that walkability, and homes there trade on location more than square footage.
+East of I-95, and especially east of the Intracoastal, Delray is the older Florida town: smaller lots, a mix of historic cottages, renovated ranches, newer builds tucked onto old streets, and condos along the beach and the waterway. Communities near Atlantic Avenue put you on foot to restaurants, coffee, the beach, and the tennis center. People pay for that walkability, and homes there trade on location more than square footage.
 
 This is also where the homework matters most. Older homes mean older roofs, older systems, and insurance questions that need answers early. Flood zones and elevation matter near the water — not as a reason to run away, but as a number to know before you offer, because it affects your insurance and sometimes your financing. A good east Delray home is a wonderful thing. A surprise is not.
 
 ### West Delray
 
-West of the Turnpike, Delray changes completely: large [gated communities](/guides/gated-communities-boca-raton-delray-beach-compared), many of them newer, built around lakes, clubhouses, and in some cases golf. This is where you find the big active adult communities, alongside other gated neighborhoods with newer homes, more space, and often lower prices than a comparable house would carry near the beach.
+West of the Turnpike, Delray changes completely: large [gated communities](/guides/gated-communities-boca-raton-delray-beach-compared), many of them newer, built around lakes, clubhouses, and in some cases golf. This is where you find the big active adult communities, alongside other gated communities with newer homes, more space, and often lower prices than a comparable house would carry near the beach.
 
 The trade is the drive. West Delray to the beach is a real drive, not a stroll, and in season the traffic on Atlantic Avenue and Linton Boulevard will teach you patience. For a lot of buyers that's a fine trade: more house, newer roof, community amenities, and the beach as a destination instead of a commute. Just make the trade with your eyes open.
 

@@ -71,7 +71,7 @@ export const boca: Community[] = [
     guide:[
       "Does buying here require membership?", "Yes. Every homeowner must join Woodfield Country Club. Ask the club directly about current membership categories, costs and golf access.",
       "Where should I start looking?", "Consider Cambridge Park for townhomes. For a single-family home, compare several villages for lot size, views and proximity to club facilities.",
-      "Is Woodfield Hunt Club included?", "Woodfield Hunt Club is a separate neighborhood. These listings focus on Woodfield Country Club.",
+      "Is Woodfield Hunt Club included?", "Woodfield Hunt Club is a separate community. These listings focus on Woodfield Country Club.",
     ],
     amenities:[
       ["Golf","An 18-hole course winds through the community. Check playing privileges directly with the club."],
@@ -95,7 +95,7 @@ export const boca: Community[] = [
     ],
     amenities:[
       ["On the water","A community marina offers another option to investigate when a home lacks suitable private dockage."],
-      ["The preserve","A protected wildlife area adds a natural backdrop to the neighborhood waterways."],
+      ["The preserve","A protected wildlife area adds a natural backdrop to the community waterways."],
       ["Recreation","Tennis, pickleball and a playground offer ways to spend time away from the dock."],
     ],
     post:{slug:"dock-fit",title:"Will your boat fit at a home in The Sanctuary?",paragraphs:[
@@ -114,7 +114,7 @@ export const boca: Community[] = [
       "What should boat owners confirm?", "Verify private dock permits, water depth and the navigation route for your vessel. Ask the club separately about marina access.",
     ],
     amenities:[
-      ["Waterways","Canals connect the neighborhood’s islands to the Intracoastal Waterway."],
+      ["Waterways","Canals connect the community’s islands to the Intracoastal Waterway."],
       ["Golf for members","The private club features a Jack Nicklaus Signature golf course."],
       ["Yacht club","Club members can inquire about marina services, athletics and dining privileges."],
     ],

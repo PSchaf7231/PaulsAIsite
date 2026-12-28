@@ -30,6 +30,6 @@ A new home is not automatically a perfect home. You can and should have your own
 
 ### The short version
 
-New construction can be a great buy in Palm Beach County — new systems, your choices, builder warranty, and communities with amenities that resale neighborhoods can't match. Just go in knowing the base price isn't the price, the timeline is the builder's, the contract is the builder's too, and the sales center isn't on your side. Your own agent, registered on your first visit, changes that balance.
+New construction can be a great buy in Palm Beach County — new systems, your choices, builder warranty, and communities with amenities that resale communities can't match. Just go in knowing the base price isn't the price, the timeline is the builder's, the contract is the builder's too, and the sales center isn't on your side. Your own agent, registered on your first visit, changes that balance.
 
 Looking at new construction and want somebody in your corner from the first visit? Call or text me, Paul Schafranick, at [(561) 255-7285](tel:+15612557285).

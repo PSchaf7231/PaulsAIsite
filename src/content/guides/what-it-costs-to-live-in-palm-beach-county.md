@@ -22,7 +22,7 @@ A few practical points. Get insurance quotes early in the buying process, becaus
 
 ### Association fees
 
-A large share of homes in Boca Raton, Delray Beach, and the surrounding towns sit inside communities with a homeowners association or a condo association. The fees vary widely — a modest neighborhood association might cover little more than common-area landscaping, while a full-service community with a clubhouse, security gate, and amenities costs considerably more. Condos tend to carry heavier fees because the association insures and maintains the building itself.
+A large share of homes in Boca Raton, Delray Beach, and the surrounding towns sit inside communities with a homeowners association or a condo association. The fees vary widely — a modest community association might cover little more than common-area landscaping, while a full-service community with a clubhouse, security gate, and amenities costs considerably more. Condos tend to carry heavier fees because the association insures and maintains the building itself.
 
 Read the fee as part of the purchase, not a footnote. A cheaper house with heavy monthly fees can cost more over a year than a pricier house with light ones. Also ask what the fee covers, whether there are any special assessments coming, and whether the association requires an application and approval before you can buy. Many do, and that adds time to your closing.
 

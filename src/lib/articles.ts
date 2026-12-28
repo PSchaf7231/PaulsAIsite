@@ -26,7 +26,7 @@ export const guides: Article[] = [
  ["Read the association documents","Review budgets, reserves, meeting minutes, assessments, restrictions, and any required memberships. Consult qualified legal or financial professionals when interpreting obligations."],
  ["Check taxes carefully","A seller's current tax bill may not reflect a buyer's future bill. Ask the county property appraiser about assessment rules and exemptions that may apply."],
  ["Leave room for maintenance","Build an allowance for routine upkeep and unexpected repairs. An inspection can help identify items that deserve closer attention."]]}, ...localGuides];
-export const posts = [{slug:"a-better-home-search",title:"A better home search starts with your everyday life",category:"LOCAL PERSPECTIVE",excerpt:"Before picking a neighborhood, take a look at the week you want to live.",sections:[
+export const posts = [{slug:"a-better-home-search",title:"A better home search starts with your everyday life",category:"LOCAL PERSPECTIVE",excerpt:"Before picking a community, take a look at the week you want to live.",sections:[
  ["Start with a regular Tuesday","Where do you go most often? Work, errands, hobbies, and the people you see can help you define a useful search area more clearly than a list of must-haves alone."],
- ["Walk the area, then come back","Explore public spaces, check parking, and revisit at another time. Your own experience is more helpful than a general label about a neighborhood."],
+ ["Walk the area, then come back","Explore public spaces, check parking, and revisit at another time. Your own experience is more helpful than a general label about a community."],
  ["Make the tradeoffs visible","Compare space, upkeep, monthly costs, and travel time. Keep a short list of what matters most, and use it consistently as you view homes."]]}];

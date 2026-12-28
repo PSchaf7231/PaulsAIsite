@@ -208,7 +208,7 @@ export default function Page({
         {home ? (
           <div className={s.hero}>
             <div>
-              <b><a href="/communities/boca-raton#neighborhoods">← {c.city} neighborhoods</a></b>
+              <b><a href="/communities/boca-raton#neighborhoods">← {c.city} communities</a></b>
               <h1>{c.name}</h1>
               <p>{c.intro}</p>
               <a className={s.button} href={link("homes")}>

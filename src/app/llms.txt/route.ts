@@ -10,7 +10,7 @@ export function GET(){const base=siteUrl();return new Response(`# ${agent.name} 
 - [About Paul](${base}/about)
 - [Contact Paul](${base}/contact)
 - [MLS disclosure](${base}/mls-disclosure): Attribution and data limitations.
-- [Neighborhood guides](${base}/communities): Draft guides are visibly labeled for review.
+- [Community guides](${base}/communities): Draft guides are visibly labeled for review.
 ${communities.map(c=>`- [${c.name}](${base}/communities/${c.slug})`).join('\n')}
 
 ## Questions and answers

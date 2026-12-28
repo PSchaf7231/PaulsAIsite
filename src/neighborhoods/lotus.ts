@@ -25,7 +25,7 @@ export const lotus: Community = {
   featuredStreet: "wandering wave",
   ...lotusFilters,
   intro:
-    "A gated neighborhood of contemporary single-family homes along Lyons Road in West Boca Raton.",
+    "A gated community of contemporary single-family homes along Lyons Road in West Boca Raton.",
   guide: [
     "Where is Lotus?",
     "Lotus is east of Lyons Road between Clint Moore Road and Atlantic Avenue. Ask your agent to arrange visitor access before a showing.",

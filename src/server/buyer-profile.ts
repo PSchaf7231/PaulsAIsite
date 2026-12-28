@@ -1,10 +1,11 @@
+import { eligibleBuyer } from "./buyer-access";
 import type { PaxState } from "@/lib/pax";
 import { preferences, type BuyerProfile } from "@/buyer/profile";
 import { searchCities } from "@/lib/search-cities";
 
 // Only send display data to the browser. The storage key is not a credential.
 export function buyerProfile(state: PaxState | null): BuyerProfile | null {
-  if (!state?.lead || state.preferences.intent !== "BUYER") return null;
+  if (!state?.lead || !eligibleBuyer(state)) return null;
   const { area, beds, maxPrice } = state.preferences;
   const search = preferences.parse({
     city: searchCities.find(c => c.toLowerCase() === area?.toLowerCase()) ?? "Boca Raton",

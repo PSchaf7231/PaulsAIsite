@@ -8,7 +8,9 @@ export type PendingAction = { id:string; kind:ActionKind; contact:Contact; prefe
 export type PaxEvent = { kind:string; at:string; listingSlug?:string; detail?:string };
 export type Notification = { id:string; integration?:"meta"|"ghl"; payload?:Record<string,unknown>; channel?:"email"|"sms"; audience?:"agent"|"lead"; to?:string; reason:string; summary:string; status:"pending"|"sent"|"unconfigured"|"retry"|"failed"|"preview"|"manual"|"cancelled"; attempts:number; nextAttemptAt:string; providerId?:string };
 export type PageAction={id:string;turnId:string;kind:"photos"|"overview"|"interior"|"outdoor"|"practical"|"location"|"next";from:string;target?:string};
+type BuyerCredential = { digest:string; expires:number };
 export type PaxState = {
+ buyerAccess?: {recipient:string; issued:number[]; links:BuyerCredential[]; devices:BuyerCredential[]};
  listingRecords?:Listing[];feedMode?:"live"|"sample"|"unavailable";feedCheckedAt?:string;feedHasMore?:boolean;
  pageAction?:PageAction;
  leadOrigin?:"PAX_CHAT"|"FACEBOOK_FORM"|"WEBSITE";seller?:{address?:string;timeline?:string;reason?:string;alsoBuying?:boolean};
@@ -24,9 +26,9 @@ export type PaxState = {
  consultations?:{name:string;phone:string;email:string;intent:"Buying"|"Selling"|"Renting";message:string;sms_consent:boolean;page_url:string;timestamp:string}[];
  notifications:Notification[]; processedTurns:string[]; lastAskTurn:number; declinedAtTurn:number;
 };
-export type PublicPaxState=Omit<PaxState,"consultations"|"id"|"notifications"|"processedTurns"|"lastAskTurn"|"declinedAtTurn">;
+export type PublicPaxState=Omit<PaxState,"buyerAccess"|"consultations"|"id"|"notifications"|"processedTurns"|"lastAskTurn"|"declinedAtTurn">;
 export function publicPaxState(state:PaxState):PublicPaxState {
- const {consultations,id,notifications,processedTurns,lastAskTurn,declinedAtTurn,...visible}=state;
- void consultations;void id;void notifications;void processedTurns;void lastAskTurn;void declinedAtTurn;
+ const {buyerAccess,consultations,id,notifications,processedTurns,lastAskTurn,declinedAtTurn,...visible}=state;
+ void buyerAccess;void consultations;void id;void notifications;void processedTurns;void lastAskTurn;void declinedAtTurn;
  return {...visible,listingRecords:(state.listingRecords||(state.feedMode==="live"||state.feedMode==="unavailable"?[]:samples as Listing[])).filter(eligibleListing)};
 }

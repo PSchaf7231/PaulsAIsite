@@ -1,5 +1,6 @@
+import { bocaBridges } from "./boca-bridges";
 import { lotus, type Community } from "./lotus";
-export const communities = [lotus];
+export const communities = [lotus, bocaBridges];
 export const root = (c: Community) => "/neighborhoods/" + c.slug;
 export function sections(c: Community) {
   return {

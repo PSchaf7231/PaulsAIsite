@@ -1,16 +1,16 @@
-Drive around Boca Raton and Delray Beach for one afternoon and you'll notice something: a huge share of the homes here sit behind a gate. Gated communities are the default in this part of Florida, not the exception — but "gated community" covers everything from a small neighborhood with a gate and a pool to a private city-within-a-city with its own golf courses, marina, and social calendar. This page breaks down the types, so you can figure out which kind — if any — is actually built for your life.
+Drive around Boca Raton and Delray Beach for one afternoon and you'll notice something: a huge share of the homes here sit behind a gate. Gated communities are the default in this part of Florida, not the exception — but "gated community" covers everything from a small community with a gate and a pool to a private city-within-a-city with its own golf courses, marina, and social calendar. This page breaks down the types, so you can figure out which kind — if any — is actually built for your life.
 
 ### The main types
 
 **Golf and country club communities.** The house comes with a club: golf, tennis, pickleball, pools, a clubhouse with restaurants and events. In many of these communities, joining the club is required when you buy, with an upfront membership cost and ongoing dues on top of the association fees. For the right buyer this is the best deal in town — your whole social life and your weekends in one place. For the wrong buyer, it's paying every month for a golf course you'll never set foot on. Be honest with yourself about which one you are.
 
-**Everyday communities.** Gated neighborhoods built around daily amenities: a clubhouse, a pool, maybe sports courts and a playground, but no mandatory club membership. Fees are generally lower than the country club communities, the homes are often newer or bigger for the money, and a lot of them sit in west Boca and west Delray. If you want the gate and the amenities without the country club bill, this is often the better fit.
+**Everyday communities.** Gated communities built around daily amenities: a clubhouse, a pool, maybe sports courts and a playground, but no mandatory club membership. Fees are generally lower than the country club communities, the homes are often newer or bigger for the money, and a lot of them sit in west Boca and west Delray. If you want the gate and the amenities without the country club bill, this is often the better fit.
 
 **Active adult communities.** A major category out here, especially in west Delray. These are built around activities — clubs, classes, shows, sports leagues, a full-time social calendar — and around easy living: smaller yards, single-story homes, and maintenance handled by the association. Occupancy rules are set by the community and can affect both daily life and resale, so read them carefully before you buy.
 
 **Luxury and estate communities.** Guard-gated, large lots, custom homes, sometimes a marina or beach club attached. The gate here is about privacy as much as security, the fees reflect the staff and the grounds, and the homes are destinations in themselves. Boca Raton has some of the most famous of these in the country.
 
-**Small gated neighborhoods.** Not every gate comes with a lifestyle. Plenty of smaller communities offer a gate, a pool, and not much else — and charge accordingly. If all you want is a quiet street and a little extra privacy, these are often the best value in the whole category.
+**Small gated communities.** Not every gate comes with a lifestyle. Plenty of smaller communities offer a gate, a pool, and not much else — and charge accordingly. If all you want is a quiet street and a little extra privacy, these are often the best value in the whole category.
 
 ### What to weigh
 

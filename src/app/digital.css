@@ -291,3 +291,16 @@ body{background:#0a1628;color:#e9f2ff}.site-ai-atmosphere{background:linear-grad
  .home-pax-quick{flex-wrap:wrap}
  .hero-v2 .hero-call-link{padding-right:0}
 }
+
+.mobile-communities { display: none; }
+@media (max-width: 760px) {
+  .topbar .mobile-communities {
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
+    margin-right: auto;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: normal;
+  }
+}

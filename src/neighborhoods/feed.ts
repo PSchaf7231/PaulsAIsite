@@ -1,3 +1,4 @@
+import { searchInventory } from "../server/listings/service";
 import { fetchSpark, sparkConfigured } from "../server/listings/spark";
 import type { Listing } from "@/lib/listings";
 import type { Community } from "./lotus";
@@ -16,8 +17,10 @@ export function matches(h: Listing, c: Community) {
     !h.isSample &&
     h.status === "ACTIVE" &&
     h.city.toLowerCase() === c.city.toLowerCase() &&
-    h.postalCode === c.zip &&
-    h.propertyType === "HOUSE" &&
+    h.postalCode.slice(0,5) === c.zip &&
+    (c.propertyTypes ?? ["HOUSE"]).some(t => t === h.propertyType) &&
+    (!c.requireSubdivision || c.subdivisions.some(name =>
+      name.toLowerCase() === h.subdivision?.trim().toLowerCase())) &&
     h.type === "SALE" &&
     h.price > 0 &&
     !!h.attribution &&
@@ -35,18 +38,13 @@ async function read(path: string) {
   if (!response.ok) throw Error("IDX response " + response.status);
   return response.json();
 }
-async function synced(c: Community): Promise<Batch> {
+// Share the same ZIP snapshot across neighboring communities on the directory.
+async function loadZip(city: string, zip: string, propertyType: "HOUSE" | "TOWNHOUSE" | "VILLA"): Promise<Batch> {
   const page = async (n: number) => {
-    const data = await read(
-      "?" +
-        new URLSearchParams({
-          city: c.city,
-          type: "SALE",
-          propertyType: "HOUSE",
-          postalCode: c.zip,
-          page: String(n),
-        }),
-    );
+    const filters = { city, type: "SALE" as const, postalCode: zip, propertyType };
+    const data = process.env.VERCEL_ENV === "production"
+      ? await searchInventory(filters, { limit: 500, offset: (n - 1) * 500 })
+      : await read("?" + new URLSearchParams({ ...filters, page: String(n) }));
     if (
       data.mode !== "live" ||
       !Array.isArray(data.listings) ||
@@ -73,34 +71,41 @@ async function synced(c: Community): Promise<Batch> {
     throw Error("Incomplete IDX snapshot");
   return {
     checkedAt: first.checkedAt,
-    listings: rows.filter((h) => matches(h, c)),
+    listings: rows,
   };
 }
 const cache = new Map<string, { until: number; value: Promise<Batch> }>();
-export async function inventory(c: Community) {
-  const last = cache.get(c.slug);
+async function cached(key: string, load: () => Promise<Batch>) {
+  const last = cache.get(key);
   if (last && last.until > Date.now()) return last.value;
-  const value = (async () => {
+  const value = load();
+  cache.set(key, { until: Date.now() + 120000, value });
+  try { return await value; }
+  catch (error) { cache.delete(key); throw error; }
+}
+
+export function inventory(c: Community) {
+  return cached(c.slug, async () => {
+    const types = c.propertyTypes ?? ["HOUSE"];
     try {
-      return await synced(c);
+      const batches = await Promise.all(types.map(type =>
+        cached(c.city + ":" + c.zip + ":" + type, () => loadZip(c.city, c.zip, type))));
+      const rows = batches.flatMap(b => b.listings);
+      // Pre-upgrade snapshots lack the village field needed to disambiguate Woodfield.
+      if (c.requireSubdivision && rows.length && !rows.some(h => h.subdivision))
+        throw Error("Missing subdivision records");
+      return { checkedAt: batches[0].checkedAt, listings: rows.filter(h => matches(h,c)) };
     } catch (error) {
       if (!sparkConfigured()) throw error;
       const { city, zip, subdivisions } = c;
       const result = await fetchSpark(
-        { city, type: "SALE", propertyType: "HOUSE" },
+        { city, type: "SALE", ...(types.length === 1 ? {propertyType: types[0]} : {}) },
         { community: { city, zip, subdivisions }, fullPhotos: true },
       );
       if (result.hasMore) throw Error("Incomplete inventory");
-      return result;
+      return { checkedAt: result.checkedAt, listings: result.listings.filter(h => matches(h,c)) };
     }
-  })();
-  cache.set(c.slug, { until: Date.now() + 120000, value });
-  try {
-    return await value;
-  } catch (e) {
-    cache.delete(c.slug);
-    throw e;
-  }
+  });
 }
 export async function expanded(h: Listing, c: Community) {
   if (h.photos.length > 1) return h;

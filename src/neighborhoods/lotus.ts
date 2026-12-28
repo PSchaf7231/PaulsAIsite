@@ -1,12 +1,16 @@
+import { lotusFilters } from "./filters";
 export type Community = {
   name: string;
   slug: string;
   city: string;
   zip: string;
+  requireSubdivision?: boolean;
+  propertyTypes?: ("HOUSE" | "TOWNHOUSE" | "VILLA")[];
   streets: string[];
   featuredStreet: string;
   subdivisions: string[];
   source: string;
+  sourceLabel?: string;
   intro: string;
   guide: string[];
   amenities: [string, string][];
@@ -17,41 +21,14 @@ export const lotus: Community = {
   slug: "lotus",
   city: "Boca Raton",
   zip: "33496",
-  source: "https://www.bocaratonrealestate.com/lotus/",
+  source: "https://www.grsmgt.com/association/lotus-hoa/",
   featuredStreet: "wandering wave",
-  // Exact ZIP-scoped street variants verified against the linked Lotus inventory.
-  streets: [
-    "teton river road",
-    "teton river rd",
-    "rainbow fls trail",
-    "rainbow falls trail",
-    "rainbow fls trl",
-    "rainbow falls trl",
-    "wandering wave avenue",
-    "wandering wave ave",
-    "sparkling river road",
-    "sparkling river rd",
-    "new river falls",
-    "new river fls",
-    "skyward street",
-    "skyward st",
-    "aquavera way",
-    "paradise bay avenue",
-    "paradise bay ave",
-  ],
-  subdivisions: [
-    "Lotus",
-    "LOTUS",
-    "LOTUS BOCA RATON",
-    "Lotus Boca Raton",
-    "BRIDGES MIZNER PUD BRIDGES SOUTH PLAT SIX",
-    "BRIDGES MIZNER PUD BRIDGES SOUTH PLAT SEVEN",
-  ],
+  ...lotusFilters,
   intro:
-    "A gated neighborhood of contemporary single-family homes along Lyons Road in West Boca Raton.",
+    "A gated community of contemporary single-family homes along Lyons Road in West Boca Raton.",
   guide: [
     "Where is Lotus?",
-    "The entrance is on Lyons Road between Clint Moore Road and Atlantic Avenue. For a showing, confirm guest access with your agent before driving to 8190 Paradise Bay Avenue.",
+    "Lotus is east of Lyons Road between Clint Moore Road and Atlantic Avenue. Ask your agent to arrange visitor access before a showing.",
     "What comes with the home?",
     "GL Homes built Lotus around a shared clubhouse. Residents have access to the pools and courts through the association. Ask for the current dues schedule and check which services carry separate charges.",
     "How do I identify the original Lotus?",

@@ -1,3 +1,4 @@
+import { bocaBridges } from "../src/neighborhoods/boca-bridges";
 import {beforeEach,afterEach,it,expect,vi} from 'vitest';
 import {mapSpark,sparkFilter,fetchSpark,sparkToken,sparkCount} from '../src/server/listings/spark';
 import {searchInventory,getListing} from '../src/server/listings/service';
@@ -117,4 +118,18 @@ it('limits community inventory at Spark and rejects mismatched rows locally',asy
  const result=await fetchSpark({city:community.city,type:'SALE',propertyType:'HOUSE'},{community},fetcher);
  expect(new URL(fetcher.mock.calls[0][0]).searchParams.get('$filter')).toContain("SubdivisionName eq 'LOTUS'");
  expect(result.listings.map(l=>l.id)).toEqual(['spark-0']);
+});
+
+it("accepts the eight Boca Bridges south plats without matching the wider Hyder tract",async()=>{
+ vi.stubEnv("SPARK_ACCESS_TOKEN","test-community");
+ const names=["Boca Bridges","BOCA BRIDGES","boca bridges",
+   ...["ONE","TWO","THREE","FOUR","FIVE","SIX","SEVEN","EIGHT"].map(n=>"HYDER AGR PUD SOUTH PLAT "+n),
+   "HYDER","HYDER AGR PUD","HYDER AGR PUD NORTH PLAT ONE","Coral Cove"];
+ const value=names.map((SubdivisionName,i)=>({...record,SubdivisionName,ListingKey:String(i),
+   City:"Boca Raton",PostalCode:"33496",StreetName:"Biaggio",StreetSuffix:"Rd"}));
+ const fetcher=vi.fn().mockResolvedValue(Response.json({value}));
+ const result=await fetchSpark({city:bocaBridges.city,type:"SALE",propertyType:"HOUSE"},{community:bocaBridges},fetcher);
+ const filter=new URL(fetcher.mock.calls[0][0]).searchParams.get("$filter");
+ for(const name of names.slice(0,11))expect(filter).toContain("SubdivisionName eq '"+name+"'");
+ expect(result.listings.map(l=>l.id)).toEqual(names.slice(0,11).map((_,i)=>"spark-"+i));
 });

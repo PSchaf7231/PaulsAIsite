@@ -1,4 +1,4 @@
-Boca Raton is not one market. It's a stack of very different neighborhoods and communities sitting under one name, and the price of the name itself is part of what you're buying. This page won't tell you which neighborhood is best — that's a conversation, not a paragraph — but it will tell you how the place is laid out and how buying here actually works.
+Boca Raton is not one market. It's a stack of very different communities sitting under one name, and the price of the name itself is part of what you're buying. This page won't tell you which community is best — that's a conversation, not a paragraph — but it will tell you how the place is laid out and how buying here actually works.
 
 ### The lay of the land
 
@@ -26,8 +26,8 @@ Florida does a few things differently than New York and New Jersey, and the diff
 
 ### What I'd tell a friend buying in Boca
 
-Decide your community type before you decide your house. A great house in the wrong kind of community — a club you'll never use, an association whose rules you'll fight, a drive to the beach you swore you'd make and won't — is the wrong house. Get clear on east versus west, club versus no club, gated versus open neighborhood, and the list of homes to look at gets short and manageable fast.
+Decide your community type before you decide your house. A great house in the wrong kind of community — a club you'll never use, an association whose rules you'll fight, a drive to the beach you swore you'd make and won't — is the wrong house. Get clear on east versus west, club versus no club, gated versus open community, and the list of homes to look at gets short and manageable fast.
 
-Then be ready. The homes that are priced right in the neighborhoods everybody wants do not sit around waiting for a second look. Having your financing lined up — a real pre-approval, or proof of funds if you're paying cash — is the difference between getting the house and hearing about who did.
+Then be ready. The homes that are priced right in the communities everybody wants do not sit around waiting for a second look. Having your financing lined up — a real pre-approval, or proof of funds if you're paying cash — is the difference between getting the house and hearing about who did.
 
 Thinking about buying in Boca Raton? Call or text me directly — Paul Schafranick, [(561) 255-7285](tel:+15612557285). Tell me what you're looking for and I'll send you what's on the MLS that fits.

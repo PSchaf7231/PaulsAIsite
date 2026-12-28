@@ -2,13 +2,13 @@ Every week I talk to somebody in New York or New Jersey who is done — done wit
 
 ### When to come down and look
 
-The worst time to shop for a home here is from your couch in February, when everything looks perfect in photos and every listing feels urgent. The best time to look is when you can be here in person for a few days and drive the neighborhoods at different hours — morning, evening, and once in the rain, because drainage and flooding questions answer themselves fast in a South Florida downpour.
+The worst time to shop for a home here is from your couch in February, when everything looks perfect in photos and every listing feels urgent. The best time to look is when you can be here in person for a few days and drive the communities at different hours — morning, evening, and once in the rain, because drainage and flooding questions answer themselves fast in a South Florida downpour.
 
 Season matters here in a way it doesn't up north. Winter is our high season: more people, more traffic, more competition for rentals, and firmer prices. Summer is hot and quiet, and sellers and landlords are often easier to deal with. If your move date is flexible, looking in the summer and moving in the fall puts you ahead of the winter crowd instead of in the middle of it.
 
 ### Rent first, or buy right away?
 
-I tell most people the same thing: if you don't already know these towns block by block, [rent for a stretch first](/guides/renting-a-home-in-boca-raton-and-delray-beach). An annual rental gives you a year to learn which side of town fits your life — near the beach or out west, in a gated community or in a regular neighborhood, close to Atlantic Avenue or close to the Turnpike. Buying the wrong house in the wrong neighborhood is an expensive lesson. Renting the wrong apartment for a year is just a year.
+I tell most people the same thing: if you don't already know these towns block by block, [rent for a stretch first](/guides/renting-a-home-in-boca-raton-and-delray-beach). An annual rental gives you a year to learn which side of town fits your life — near the beach or out west, in a gated community or in a non-gated community, close to Atlantic Avenue or close to the Turnpike. Buying the wrong house in the wrong community is an expensive lesson. Renting the wrong apartment for a year is just a year.
 
 Renting first also slows the whole thing down in a good way. You get a Florida driver's license, you learn what insurance and association fees really look like, and you stop comparing every price to what a house costs in New Jersey, which is a comparison that will make you miserable and doesn't help.
 
@@ -20,7 +20,7 @@ That said, some people should buy right away: if you've been visiting the same t
 
 **Homeowner's insurance is a real budget item.** It's higher here than up north, it varies a lot from house to house, and on an older home it can be the thing that kills a deal. Ask about insurance early, not after you're in love with the kitchen. [What it costs to live in Palm Beach County](/guides/what-it-costs-to-live-in-palm-beach-county) walks through that monthly picture.
 
-**Associations run a lot of neighborhoods.** Many communities here have a homeowners association with an application, an approval process, rules about everything from your roof color to whether you can park a truck in the driveway, and monthly or quarterly fees on top of your mortgage. None of that is bad — it's why these communities look the way they do — but it surprises people who've never lived under one.
+**Associations run a lot of communities.** Many communities here have a homeowners association with an application, an approval process, rules about everything from your roof color to whether you can park a truck in the driveway, and monthly or quarterly fees on top of your mortgage. None of that is bad — it's why these communities look the way they do — but it surprises people who've never lived under one.
 
 **Florida has no state income tax, but that doesn't make it free.** Property taxes, insurance, and association fees take a real bite. Run the full monthly number, not just the mortgage.
 

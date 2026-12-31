@@ -1,4 +1,5 @@
 "use client";
+import { Cormorant_Garamond } from "next/font/google";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Send, MapPin, Heart } from "lucide-react";
@@ -41,6 +42,8 @@ export function Formatted({ text }: { text: string }) {
     return <p key={b}>{lines.map((l, i) => <Fragment key={i}>{i > 0 && <br />}{inline(l.replace(/^#+\s*/, ""), `${b}-${i}`)}</Fragment>)}</p>;
   })}</>;
 }
+
+const titleFont = Cormorant_Garamond({ subsets: ["latin"], weight: ["600"], display: "swap" });
 
 export default function ConciergeChat() {
   const [session, setSession] = useState<PublicPaxState | null>(null);
@@ -135,12 +138,12 @@ export default function ConciergeChat() {
   const dateLabel = (iso: string) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(new Date(iso));
 
   return (
-    <div className={s.page}>
+    <div className={s.page} data-concierge-app>
       <section className={s.card} aria-label="Chat with Madison, your Delray concierge">
         <header className={s.head}>
-          <img className={s.photo} src="/images/team/3-madison.webp" alt="Madison" width={56} height={56} />
+          <img className={s.photo} src="/images/team/3-madison.webp" alt="Madison" width={44} height={44} />
           <div>
-            <strong>Madison</strong>
+            <strong className={`${s.title} ${titleFont.className}`}>Just Ask Madison</strong>
             <small>Your Delray &amp; Boca concierge</small>
           </div>
           {places.length > 0 && (
@@ -221,7 +224,7 @@ export default function ConciergeChat() {
           )}
         </div>
       </section>
-      <p className={s.footer}>Brought to you by Paul Schafranick, <Link href="/">Palm Beach Real Estate Pros</Link> · <a href="tel:+15612557285">(561) 255-7285</a></p>
+      <p className={s.footer}>A gift from <a href="https://www.pbrealestatepros.com">Paul Schafranick</a> · <a href="tel:+15612557285">(561) 255-7285</a></p>
     </div>
   );
 }

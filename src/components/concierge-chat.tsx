@@ -81,6 +81,11 @@ export default function ConciergeChat() {
     sending.current = true; setBusy(true); setError(""); setStream(""); setPending(text); setDraft("");
     const turn = retry.current?.text === text ? retry.current : { text, turnId: crypto.randomUUID() };
     retry.current = turn;
+    // One quiet automatic retry: the same turnId is safe to resend, and a first attempt can
+    // fail on a cold start or while page-visit tracking briefly holds the conversation.
+    let lastError: unknown;
+    for (let attempt = 0; attempt < 2; attempt++) {
+    if (attempt > 0) { setStream(""); await new Promise((r) => setTimeout(r, 1200)); }
     try {
       await activityReady();
       const response = await fetch("/api/pax/chat", {
@@ -109,9 +114,17 @@ export default function ConciergeChat() {
       buffer += decoder.decode();
       if (buffer.trim()) consume(buffer);
       if (!finished) throw new Error("The connection dropped. Tap send again and Madison will pick up where she left off.");
+      lastError = undefined;
+      break;
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Madison couldn't reply. Please try again.");
-      setDraft(text);
+      lastError = e;
+    }
+    }
+    try {
+      if (lastError) {
+        setError(lastError instanceof Error ? lastError.message : "Madison couldn't reply. Please try again.");
+        setDraft(text);
+      }
     } finally {
       setBusy(false); sending.current = false; setStream(""); setPending("");
     }

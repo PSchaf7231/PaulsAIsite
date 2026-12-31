@@ -5,6 +5,16 @@ import { paxSystemPrompt } from "./prompt";
 import { buyerPaxTools } from "./tools";
 import { dispatchQueued } from "./notifications";
 import { conciergePrompt, conciergeTools, conciergeCanSearch } from "./concierge";
+// Carries the provider's error so the route can log it and tell a busy service from a broken one.
+export class AiServiceError extends Error{
+ readonly busy:boolean;
+ constructor(cause:unknown){
+  const detail=cause instanceof Error?cause.message:String(cause??"");
+  super("The AI service could not complete the reply.",{cause});
+  const status=(cause as {statusCode?:number}|null)?.statusCode;
+  this.busy=status===429||status===529||/rate.?limit|overloaded/i.test(detail);
+ }
+}
 export type PaxPersona = "madison" | "concierge";
 export async function streamPax(state:PaxState,onText:(text:string)=>void,signal:AbortSignal,checkpoint:()=>Promise<void>=async()=>{},persona?:PaxPersona){
  if(process.env.PAX_TEST_MODE==="1"){
@@ -19,7 +29,7 @@ export async function streamPax(state:PaxState,onText:(text:string)=>void,signal
   // Concierge replies span search steps; keep each step's text as its own paragraph.
   if(part.type==="finish-step"&&persona==="concierge")stepEnded=true;
   if(part.type==="text-delta"){const chunk=stepEnded&&text.trim()&&!text.endsWith("\n")?"\n\n"+part.text:part.text;stepEnded=false;text+=chunk;onText(chunk);}
-  if(part.type==="error")throw new Error("The AI service could not complete the reply.");
+  if(part.type==="error"){console.error("[pax] AI stream error",part.error);throw new AiServiceError(part.error);}
  }
  if(!text.trim())throw new Error("No reply was returned. Please try again.");
  return text;
@@ -37,6 +47,6 @@ export function createPaxAgent(state:PaxState,model:LanguageModel,checkpoint:()=
 export function createConciergeAgent(state:PaxState,model:LanguageModel,checkpoint:()=>Promise<void>=async()=>{}){
  return new ToolLoopAgent({
   model,instructions:conciergePrompt(state,conciergeCanSearch()),tools:conciergeTools(state),
-  onError:()=>{},onStepFinish:async()=>{await checkpoint();},stopWhen:isStepCount(6),toolCallConcurrency:1,maxOutputTokens:900,maxRetries:1,
+  onError:()=>{},onStepFinish:async()=>{await checkpoint();},stopWhen:isStepCount(10),toolCallConcurrency:1,maxOutputTokens:1200,maxRetries:1,
  });
 }

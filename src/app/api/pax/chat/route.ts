@@ -7,7 +7,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { readBody,identity,routeError,RequestError } from "@/server/pax/security";
 import { withSession } from "@/server/pax/store";
-import { streamPax } from "@/server/pax/agent";
+import { streamPax, AiServiceError } from "@/server/pax/agent";
 import { markConcierge } from "@/server/pax/concierge";
 import { prepareTurn,finishTurn } from "@/server/pax/turn";
 import { publicPaxState } from "@/lib/pax";
@@ -37,7 +37,7 @@ export async function POST(req:Request){try{
    });
    send({type:"done",session:publicPaxState(state)});
    after(async()=>{try{await flushNotifications(id);}catch{/* Durable queue remains for the retry worker. */}});
-  }catch(error){send({type:"error",error:error instanceof RequestError?error.message:"Madison couldn’t complete that reply. Please retry; your previous conversation is safe. Paul is also available directly."});}
+  }catch(error){console.error("[pax] chat turn failed",error);send({type:"error",error:error instanceof RequestError?error.message:error instanceof AiServiceError&&error.busy?"Madison is getting a lot of questions right now. Give it a minute and try again.":"Madison couldn’t complete that reply. Please retry; your previous conversation is safe. Paul is also available directly."});}
   finally{if(connected)controller.close();}
  }});
  return new Response(stream,{headers:{"Content-Type":"application/x-ndjson; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});

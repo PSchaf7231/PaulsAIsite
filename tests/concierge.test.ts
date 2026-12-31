@@ -93,3 +93,23 @@ describe("concierge domain", () => {
     expect(allowedOrigin(req())).toBe(false);
   });
 });
+
+describe("concierge reply limits", () => {
+  it("saves every recommended place in one tool call", async () => {
+    const state = newState("c9");
+    const tools = conciergeTools(state);
+    const result = await tools.save_place.execute!({ places: [
+      { name: "Test Kitchen", city: "Delray Beach" },
+      { name: "Sample Bistro", city: "Boca Raton" },
+    ] }, {} as never);
+    expect(result).toEqual({ saved: 2 });
+    expect(state.concierge?.places?.map((p) => p.name)).toEqual(["Test Kitchen", "Sample Bistro"]);
+  });
+
+  it("tells a busy AI service apart from a broken one", async () => {
+    const { AiServiceError } = await import("../src/server/pax/agent");
+    expect(new AiServiceError(Object.assign(new Error("rate_limit_error"), { statusCode: 429 })).busy).toBe(true);
+    expect(new AiServiceError(new Error("Overloaded")).busy).toBe(true);
+    expect(new AiServiceError(new Error("invalid request")).busy).toBe(false);
+  });
+});

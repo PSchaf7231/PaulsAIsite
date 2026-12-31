@@ -13,7 +13,7 @@ export type PaxState = {
  pageAction?:PageAction;
  leadOrigin?:"PAX_CHAT"|"FACEBOOK_FORM"|"WEBSITE";seller?:{address?:string;timeline?:string;reason?:string;alsoBuying?:boolean};
  compared?:string[];hasMoreResults?:boolean;alertRequested?:boolean;
- concierge?:{likes:string[];visits:string[]};
+ concierge?:{likes:string[];visits:string[];places?:{name:string;city?:string;address?:string;about?:string;sentAt:string;lastSentAt?:string;turnId?:string;feedback?:"liked"|"disliked";feedbackAt?:string}[]};
  currentPage?:{listingSlug?:string;area?:string};
  matchNotes?:Record<string,string[]>;listingAlerts?:{at:string;slugs:string[]}[];
  source?:"WEBSITE"|"FACEBOOK_FORM"; wanted?:string; communicationConsent?:{sms:boolean;email:boolean;at:string;method:string}; activity?:{visits:string[];seconds:number;dismissedUntil:number;lastOfferAt:number}; facebook?:{leadId:string;formId:string;pageId:string;status:"pending"|"processed"|"failed";fieldData?:Record<string,string>;submittedAt?:string;adId?:string;lastError?:string;attempts:number;nextAttemptAt:string};

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { newState } from "../src/server/pax/state";
-import { conciergePrompt, conciergeTools, conciergeCanSearch, markConcierge, rememberLike } from "../src/server/pax/concierge";
+import { conciergePrompt, conciergeTools, conciergeCanSearch, markConcierge, rememberLike, savePlace, mapsUrl } from "../src/server/pax/concierge";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -38,7 +38,7 @@ describe("Delray concierge", () => {
     vi.stubEnv("AI_PROVIDER", "anthropic");
     vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
     const tools = conciergeTools(newState("c4"));
-    expect(Object.keys(tools).sort()).toEqual(["connect_with_paul", "remember_preference", "save_favorites", "web_search"]);
+    expect(Object.keys(tools).sort()).toEqual(["connect_with_paul", "remember_preference", "save_favorites", "save_place", "web_search"]);
     vi.stubEnv("AI_PROVIDER", "google");
     vi.stubEnv("AI_MODEL", "gemini-test");
     vi.stubEnv("GEMINI_API_KEY", "test-key");
@@ -55,5 +55,29 @@ describe("Delray concierge", () => {
     const result = await tools.save_favorites.execute!({ name: "Ann", phone: "5615551234" }, {} as never);
     expect(result).toHaveProperty("error");
     expect(state.actions.length).toBe(0);
+  });
+
+  it("keeps a dated list of recommended places with the guest's verdict", () => {
+    const state = newState("c7");
+    state.messages.push({ id: "u1", role: "user", text: "dinner near the ocean?", at: new Date().toISOString() });
+    savePlace(state, { name: "Test Kitchen", city: "Delray Beach", address: "100 E Atlantic Ave", about: "Italian" });
+    state.messages.push({ id: "u2", role: "user", text: "we loved it", at: new Date().toISOString() });
+    savePlace(state, { name: "test kitchen", feedback: "liked" });
+    const places = state.concierge?.places ?? [];
+    expect(places.length).toBe(1);
+    expect(places[0]).toMatchObject({ name: "Test Kitchen", turnId: "u1", feedback: "liked", address: "100 E Atlantic Ave" });
+    const prompt = conciergePrompt(state, true);
+    expect(prompt).toContain("PLACES YOU RECOMMENDED BEFORE");
+    expect(prompt).toContain("Test Kitchen");
+    expect(prompt).toContain('"guestSaid":"liked"');
+    for (let i = 0; i < 70; i++) savePlace(state, { name: `Spot ${i}` });
+    expect(state.concierge?.places?.length).toBe(60);
+  });
+
+  it("builds a Google Maps link without an API key", () => {
+    expect(mapsUrl({ name: "Test Kitchen", address: "100 E Atlantic Ave" })).toBe(
+      "https://www.google.com/maps/search/?api=1&query=Test%20Kitchen%2C%20100%20E%20Atlantic%20Ave",
+    );
+    expect(mapsUrl({ name: "Beach" })).toContain("Delray%20Beach%2C%20FL");
   });
 });

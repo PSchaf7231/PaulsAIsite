@@ -6,8 +6,47 @@ import { conciergePicks } from "../../lib/concierge-picks";
 import type { PaxState } from "../../lib/pax";
 import { event, propose } from "./state";
 import { paxProviderConfig } from "./provider";
+export { mapsUrl } from "../../lib/maps";
 
 const MAX_LIKES = 30;
+const MAX_PLACES = 60;
+
+export type ConciergePlace = NonNullable<PaxState["concierge"]>["places"] extends (infer P)[] | undefined ? P : never;
+
+
+// Every place Madison recommends, plus the guest's verdict, so "where was that place
+// you sent us last week near the ocean?" survives long conversations.
+export function savePlace(state: PaxState, input: { name: string; city?: string; address?: string; about?: string; feedback?: "liked" | "disliked" }) {
+  state.concierge ??= { likes: [], visits: [] };
+  const places = state.concierge.places ?? [];
+  const key = input.name.trim().toLowerCase();
+  const turnId = [...state.messages].reverse().find((m) => m.role === "user")?.id;
+  const existing = places.find((p) => p.name.toLowerCase() === key);
+  if (existing) {
+    if (input.city) existing.city = input.city;
+    if (input.address) existing.address = input.address;
+    if (input.about) existing.about = input.about;
+    if (input.feedback) { existing.feedback = input.feedback; existing.feedbackAt = new Date().toISOString(); }
+    else { existing.lastSentAt = new Date().toISOString(); if (turnId) existing.turnId = turnId; }
+  } else {
+    places.push({
+      name: input.name.trim(), city: input.city, address: input.address, about: input.about,
+      sentAt: new Date().toISOString(), turnId,
+      ...(input.feedback ? { feedback: input.feedback, feedbackAt: new Date().toISOString() } : {}),
+    });
+  }
+  state.concierge.places = places.slice(-MAX_PLACES);
+  event(state, input.feedback ? "concierge_place_feedback" : "concierge_place_sent", input.name.slice(0, 120));
+  return { saved: true };
+}
+
+function placeHistory(state: PaxState) {
+  const fmt = (iso?: string) => iso ? new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric" }).format(new Date(iso)) : undefined;
+  return (state.concierge?.places ?? []).map((p) => ({
+    name: p.name, city: p.city, address: p.address, about: p.about,
+    firstSent: fmt(p.sentAt), lastSent: fmt(p.lastSentAt), guestSaid: p.feedback,
+  }));
+}
 
 export function markConcierge(state: PaxState) {
   const today = new Date().toISOString().slice(0, 10);
@@ -52,6 +91,10 @@ ${canSearch ? `Use web search for anything time-sensitive: what's open, new open
 PAUL'S PICKS (places Paul personally vouches for; mention first when they fit)
 ${conciergePicks.length ? JSON.stringify(conciergePicks) : "None added yet."}
 
+PLACES YOU RECOMMENDED BEFORE (newest last)
+${(state.concierge?.places?.length ? JSON.stringify(placeHistory(state)) : "None yet.")}
+Every time you recommend specific places, call save_place once per place (name, city, address if you have it, a few words on what it is). When the guest says they went somewhere and liked or disliked it, call save_place with feedback. When they ask "where was that place you sent us...", answer from this list using the dates, town and description, and offer to send them back there. The guest can also tap "My places" at the top of the chat to see the list with map links.
+
 MEMORY
 Use remember_preference whenever the guest states a taste, a dislike, a dietary need, a favorite or a place they loved (for example "loved Trattoria Romana", "no seafood", "we have a dog"). This works on this phone for about a month with no signup. Use what you remember naturally ("Since you loved Romana...").${likes.length ? ` You already know this guest: ${JSON.stringify(likes)}.${returning ? " They are coming back; greet them like a friend who remembers them." : ""}` : ""}${name ? ` Their first name is ${name}.` : ""}
 If they ask you to remember them across phones, or after a while, explain that saving a name and phone or email lets you keep their favorites for good and send occasional "what's new in Delray" picks. Then use save_favorites with only details they typed. Never ask for contact information unprompted, and never more than once per conversation.
@@ -70,6 +113,17 @@ export function conciergeTools(state: PaxState) {
     phone: z.string().min(7).max(30).optional(),
   });
   const tools = {
+    save_place: tool({
+      description: "Record a specific place you just recommended, or the guest's verdict on a place they went to. One call per place. Use the place's real name exactly as found; never record invented places.",
+      inputSchema: z.object({
+        name: z.string().min(2).max(120),
+        city: z.string().max(60).optional(),
+        address: z.string().max(200).optional(),
+        about: z.string().max(140).optional().describe("A few words, e.g. 'Italian, lobster tails, lively room'"),
+        feedback: z.enum(["liked", "disliked"]).optional().describe("Only when the guest says they went and liked or disliked it"),
+      }),
+      execute: async (input) => savePlace(state, input),
+    }),
     remember_preference: tool({
       description: "Remember one thing the guest said about their tastes, dislikes, dietary needs, favorite places, or who they are travelling with. Use their own words, briefly. No signup needed.",
       inputSchema: z.object({ note: z.string().min(2).max(160), kind: z.enum(["like", "dislike", "about"]) }),

@@ -1,7 +1,8 @@
 "use client";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Send } from "lucide-react";
+import { Send, MapPin, Heart } from "lucide-react";
+import { mapsUrl } from "@/lib/maps";
 import { ActionCard } from "./pax-chat";
 import { activityReady } from "@/lib/activity-client";
 import type { PublicPaxState } from "@/lib/pax";
@@ -51,6 +52,7 @@ export default function ConciergeChat() {
   const [stream, setStream] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [showPlaces, setShowPlaces] = useState(false);
   const log = useRef<HTMLDivElement>(null);
   const sending = useRef(false);
   const retry = useRef<{ text: string; turnId: string } | null>(null);
@@ -127,6 +129,10 @@ export default function ConciergeChat() {
   const messages = session?.messages ?? [];
   const pendingActions = session?.actions.filter((a) => a.status === "pending") ?? [];
   const remembered = session?.concierge?.likes ?? [];
+  const places = session?.concierge?.places ?? [];
+  // Map buttons for the places Madison recorded while answering a given guest message.
+  const placesFor = (userMessageId?: string) => (userMessageId ? places.filter((p) => p.turnId === userMessageId) : []);
+  const dateLabel = (iso: string) => new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" }).format(new Date(iso));
 
   return (
     <div className={s.page}>
@@ -137,17 +143,47 @@ export default function ConciergeChat() {
             <strong>Madison</strong>
             <small>Your Delray &amp; Boca pocket concierge</small>
           </div>
+          {places.length > 0 && (
+            <button type="button" className={s.placesButton} aria-expanded={showPlaces} onClick={() => setShowPlaces((v) => !v)}>
+              <MapPin size={15} /> My places ({places.length})
+            </button>
+          )}
         </header>
+        {showPlaces && (
+          <div className={s.placesPanel} aria-label="Places Madison has sent you">
+            <p className={s.placesTitle}>Places Madison has sent you</p>
+            <ul>
+              {[...places].reverse().map((p) => (
+                <li key={p.name}>
+                  <div>
+                    <strong className={s.placeName}>{p.name}{p.feedback === "liked" && <Heart size={14} className={s.heart} aria-label="You liked this" />}</strong>
+                    <small>{[p.about, p.city, `sent ${dateLabel(p.lastSentAt || p.sentAt)}`].filter(Boolean).join(" · ")}</small>
+                  </div>
+                  <a href={mapsUrl(p)} target="_blank" rel="noopener noreferrer">Map</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <div className={s.log} ref={log} role="log" aria-live="polite" aria-label="Conversation">
           <div className={`${s.msg} ${s.assistant}`}>
             <p>{remembered.length ? "Welcome back! 🌴 " : "Hey there! 🌴 "}I&apos;m Madison, your pocket guide to Delray Beach and Boca Raton. Dinner, a great happy hour, a beach for tomorrow, live music tonight? Tell me what you&apos;re in the mood for.</p>
           </div>
-          {messages.map((m) => (
-            <div key={m.id} className={`${s.msg} ${m.role === "user" ? s.user : s.assistant}`}>
-              {m.role === "user" ? <p>{m.text}</p> : <Formatted text={m.text} />}
-            </div>
-          ))}
+          {messages.map((m, i) => {
+            const prior = m.role === "assistant" ? messages.slice(0, i).reverse().find((x) => x.role === "user")?.id : undefined;
+            const pins = placesFor(prior).filter((p) => !p.feedback || p.lastSentAt);
+            return (
+              <div key={m.id} className={`${s.msg} ${m.role === "user" ? s.user : s.assistant}`}>
+                {m.role === "user" ? <p>{m.text}</p> : <Formatted text={m.text} />}
+                {pins.length > 0 && (
+                  <div className={s.pins}>
+                    {pins.map((p) => <a key={p.name} href={mapsUrl(p)} target="_blank" rel="noopener noreferrer"><MapPin size={14} /> {p.name}</a>)}
+                  </div>
+                )}
+              </div>
+            );
+          })}
           {pending && <div className={`${s.msg} ${s.user}`}><p>{pending}</p></div>}
           {busy && pending && (
             <div className={`${s.msg} ${s.assistant}`} aria-label="Madison is replying">

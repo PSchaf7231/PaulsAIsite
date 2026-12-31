@@ -49,12 +49,13 @@ export async function testReply(state:PaxState,onText:(text:string)=>void){
 
 // Concierge test adapter: fictional places only, for local layout and flow checks.
 export async function conciergeTestReply(state:PaxState,onText:(text:string)=>void){
- const {rememberLike}=await import("./concierge");
+ const {rememberLike,savePlace}=await import("./concierge");
  const text=state.messages.at(-1)?.text||"";const lower=text.toLowerCase();let reply:string;
  if(lower.includes("test@example.com")){propose(state,{kind:"CONTACT",contact:{name:"Test Guest",email:"test@example.com"}});reply="Done! Confirm the card below and I'll keep your favorites for good.";}
- else if(lower.includes("loved")){rememberLike(state,{note:text.slice(0,120),kind:"like"});reply="Noted! I'll remember that for next time. 😊";}
+ else if(lower.includes("loved")){rememberLike(state,{note:text.slice(0,120),kind:"like"});savePlace(state,{name:"Test Kitchen",feedback:"liked"});reply="Noted! I'll remember that for next time. 😊";}
+ else if(lower.includes("where was")){const last=state.concierge?.places?.at(-1);reply=last?`That was **${last.name}** on Atlantic Avenue. Want to go back?`:"I don't have any places saved for you yet.";}
  else if(lower.includes("live here")||lower.includes("living")){reply="Delray is walkable, beachy and lively year-round, with a busy season from about November to April.\n\nPaul is a local agent on my team. Want him to text you a few places that fit?";}
- else reply="My top pick is **Test Kitchen** on Atlantic Avenue, a lively room with great pasta. Figure around $60 to $90 a person.\n\n- **Test Kitchen** · 100 E Atlantic Ave · (561) 555-0100\n- **Sample Bistro** · 200 NE 2nd Ave · (561) 555-0101\n\n(Local test mode: fictional places.)";
+ else {savePlace(state,{name:"Test Kitchen",city:"Delray Beach",address:"100 E Atlantic Ave",about:"Italian, lively room"});savePlace(state,{name:"Sample Bistro",city:"Delray Beach",address:"200 NE 2nd Ave",about:"French bistro"});reply="My top pick is **Test Kitchen** on Atlantic Avenue, a lively room with great pasta. Figure around $60 to $90 a person.\n\n- **Test Kitchen** · 100 E Atlantic Ave · (561) 555-0100\n- **Sample Bistro** · 200 NE 2nd Ave · (561) 555-0101\n\n(Local test mode: fictional places.)";}
  for(const chunk of reply.match(/[\s\S]{1,24}/g)||[]){onText(chunk);await new Promise(resolve=>setTimeout(resolve,5));}
  return reply;
 }

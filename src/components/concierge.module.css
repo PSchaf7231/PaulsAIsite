@@ -50,3 +50,22 @@
 }
 /* Shared confirmation card buttons assume a dark page; keep "Not now" readable on white. */
 .bottom :global(.btn.outline) { color: #13306a !important; border-color: #13306a; background: transparent; }
+.placesButton {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 7px 11px; border-radius: 999px;
+  border: 1px solid #c9a24a; background: transparent; color: #f3dfa8; font: 600 13px/1 inherit; cursor: pointer; white-space: nowrap;
+}
+.placesPanel { max-height: 45%; overflow-y: auto; padding: 10px 16px 12px; background: #fffaf0; border-bottom: 1px solid #ece3cc; }
+.placesTitle { margin: 0 0 6px; font-weight: 700; font-size: 14px; }
+.placesPanel ul { list-style: none; margin: 0; padding: 0; }
+.placesPanel li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid #efe7d4; }
+.placesPanel li:first-child { border-top: 0; }
+.placesPanel li strong { font-size: 15px; }
+.placesPanel li small { display: block; font-size: 12.5px; color: #5b6472; }
+.placesPanel li a { flex: none; padding: 6px 12px; border-radius: 999px; background: #13306a; color: #fff; font-size: 13px; font-weight: 600; }
+.heart { display: inline-block; margin-left: 6px; color: #c0392b; fill: #c0392b; vertical-align: -2px; }
+.pins { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pins a {
+  display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 999px;
+  background: #f1ecdf; color: #13306a; font-size: 13px; font-weight: 600; text-decoration: none;
+}
+.placeName { display: inline-flex; align-items: center; }

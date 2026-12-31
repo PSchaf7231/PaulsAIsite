@@ -141,7 +141,7 @@ export default function ConciergeChat() {
           <img className={s.photo} src="/images/team/3-madison.webp" alt="Madison" width={56} height={56} />
           <div>
             <strong>Madison</strong>
-            <small>Your Delray &amp; Boca pocket concierge</small>
+            <small>Your Delray &amp; Boca concierge</small>
           </div>
           {places.length > 0 && (
             <button type="button" className={s.placesButton} aria-expanded={showPlaces} onClick={() => setShowPlaces((v) => !v)}>
@@ -168,7 +168,7 @@ export default function ConciergeChat() {
 
         <div className={s.log} ref={log} role="log" aria-live="polite" aria-label="Conversation">
           <div className={`${s.msg} ${s.assistant}`}>
-            <p>{remembered.length ? "Welcome back! 🌴 " : "Hey there! 🌴 "}I&apos;m Madison, your pocket guide to Delray Beach and Boca Raton. Dinner, a great happy hour, a beach for tomorrow, live music tonight? Tell me what you&apos;re in the mood for.</p>
+            <p>{remembered.length ? "Welcome back! " : "Hey there! "}I&apos;m Madison, your guide to Delray Beach and Boca Raton. Dinner, a great happy hour, a beach for tomorrow, live music tonight? Tell me what you&apos;re in the mood for.</p>
           </div>
           {messages.map((m, i) => {
             const prior = m.role === "assistant" ? messages.slice(0, i).reverse().find((x) => x.role === "user")?.id : undefined;

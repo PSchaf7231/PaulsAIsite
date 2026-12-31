@@ -19,7 +19,7 @@ export default function PaxPanel({children}:{children:React.ReactNode}){
  const [open,setOpen]=useState(false),[activation,setActivation]=useState(0);
  const [ready,setReady]=useState(false);
  useEffect(()=>{const timer=setTimeout(()=>setReady(true),1200);return()=>clearTimeout(timer);},[]);
- const privatePage=/^\/(admin|alerts)(\/|$)/.test(path);
+ const privatePage=/^\/(admin|alerts|concierge)(\/|$)/.test(path);
  const listingPath=/^\/listings\/[a-z0-9-]+$/.test(path);
  const area=communities.find(c=>path===`/communities/${c.slug}`)?.name;
  function show(message?:string){setActivation(n=>n+1);opener.current=document.activeElement as HTMLElement;if(message)setRequest({id:crypto.randomUUID(),text:message});setOpen(true);}

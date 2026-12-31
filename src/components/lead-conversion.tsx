@@ -24,7 +24,8 @@ export default function LeadConversion({live=false}:{live?:boolean}){
   catch(e){setMessage(e instanceof Error?e.message:'Please try again.');}finally{setBusy(false);}
  }
  function dismiss(){setOpen(false);void track({kind:'dismiss'});}
- if(pathname.startsWith("/admin")||pathname==='/contact')return null;
+ // The concierge never pitches real estate unprompted, so no follow-up bar there.
+ if(pathname.startsWith("/admin")||pathname==='/contact'||pathname.startsWith('/concierge'))return null;
  return <section className="lead-conversion" aria-label="Next steps with Madison">
   <div className="container"><p><strong>Madison · Your next move</strong> Want help finding real Palm Beach County homes?</p>{!sent&&<button className="btn outline small" onClick={()=>setOpen(v=>!v)}>Ask Paul to follow up</button>}
   {open&&<form className="lead-form" onSubmit={submit}><h2>Let’s make your next move easier.</h2><p>What email should Paul use? You can keep browsing without sharing anything else.</p>

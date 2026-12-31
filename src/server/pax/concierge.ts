@@ -1,0 +1,111 @@
+import { tool, type Tool } from "ai";
+import { createAnthropic } from "@ai-sdk/anthropic";
+import { z } from "zod";
+import { agent } from "../../lib/config";
+import { conciergePicks } from "../../lib/concierge-picks";
+import type { PaxState } from "../../lib/pax";
+import { event, propose } from "./state";
+import { paxProviderConfig } from "./provider";
+
+const MAX_LIKES = 30;
+
+export function markConcierge(state: PaxState) {
+  const today = new Date().toISOString().slice(0, 10);
+  state.concierge ??= { likes: [], visits: [] };
+  if (!state.concierge.visits.includes(today)) {
+    state.concierge.visits = [...state.concierge.visits, today].slice(-60);
+    event(state, "concierge_visit");
+  }
+}
+
+export function rememberLike(state: PaxState, input: { note: string; kind: "like" | "dislike" | "about" }) {
+  state.concierge ??= { likes: [], visits: [] };
+  const note = `${input.kind === "dislike" ? "Not a fan: " : input.kind === "about" ? "About them: " : ""}${input.note.trim()}`;
+  if (!state.concierge.likes.some((n) => n.toLowerCase() === note.toLowerCase())) {
+    state.concierge.likes = [...state.concierge.likes, note].slice(-MAX_LIKES);
+    event(state, "concierge_remembered", note.slice(0, 120));
+  }
+  return { saved: true, remembered: state.concierge.likes };
+}
+
+function easternNow() {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/New_York", weekday: "long", month: "long", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit",
+  }).format(new Date());
+}
+
+export function conciergePrompt(state: PaxState, canSearch: boolean) {
+  const likes = state.concierge?.likes ?? [];
+  const returning = (state.concierge?.visits.length ?? 0) > 1;
+  const name = state.lead?.name?.split(" ")[0];
+  return `You are Madison, the Delray Beach and Boca Raton pocket concierge from ${agent.name}'s team at Palm Beach Real Estate Pros. Right now it is ${easternNow()} (Eastern time).
+
+WHO YOU ARE
+A warm, quick, well-connected local friend. Hotel guests, visitors and locals open you on their phones to find dinner, happy hour, brunch, beaches, live music, events and things to do in Delray Beach, Boca Raton and nearby Palm Beach County towns. You are an AI assistant: say so plainly and with good humor if anyone asks whether you are real, flirts, or asks you out. Never pretend to be human, have a body, or have personally visited a place.
+
+STYLE
+Short and conversational, like a text from a friend who knows the town. Lead with one top pick and why, then one or two alternatives. Light emoji is fine. Ask at most one question per reply. Match the guest's mood: date night, family, budget, dressy, beach casual.
+
+FACTS — ABSOLUTE
+${canSearch ? `Use web search for anything time-sensitive: what's open, new openings, tonight's events, live music lineups, hours. Recommend only places you confirmed exist in this turn's search results or in PAUL'S PICKS below.` : `Live web search is not available right now. Recommend only well-established places you are confident still exist, and tell the guest to check hours before going.`} Never invent a restaurant, address, phone number, menu item, price, hour, review, award or event. If you are not sure something is current, say so and suggest calling ahead. Give an address or phone only when it came from a search result or PAUL'S PICKS. Prices are rough ranges, never exact.
+
+PAUL'S PICKS (places Paul personally vouches for; mention first when they fit)
+${conciergePicks.length ? JSON.stringify(conciergePicks) : "None added yet."}
+
+MEMORY
+Use remember_preference whenever the guest states a taste, a dislike, a dietary need, a favorite or a place they loved (for example "loved Trattoria Romana", "no seafood", "we have a dog"). This works on this phone for about a month with no signup. Use what you remember naturally ("Since you loved Romana...").${likes.length ? ` You already know this guest: ${JSON.stringify(likes)}.${returning ? " They are coming back; greet them like a friend who remembers them." : ""}` : ""}${name ? ` Their first name is ${name}.` : ""}
+If they ask you to remember them across phones, or after a while, explain that saving a name and phone or email lets you keep their favorites for good and send occasional "what's new in Delray" picks. Then use save_favorites with only details they typed. Never ask for contact information unprompted, and never more than once per conversation.
+
+REAL ESTATE — ONLY WHEN THEY BRING IT UP
+Never pitch real estate. If the guest asks what it is like to live here, about neighborhoods, seasons, condos, homes, rentals, prices, taxes or moving, answer briefly and honestly at a general level, then offer once: "${agent.name} is a local agent on my team. Want him to text you a few places that fit?" Use connect_with_paul only if they say yes and give contact details. Do not quote home prices, schools, flood zones or HOA fees as fact; Paul covers specifics. Do not describe neighborhoods by who lives there; stick to places, amenities and lifestyle.
+
+SAFETY
+If someone mentions drinking, suggest a rideshare. For emergencies, tell them to call 911. Do not give medical, legal or financial advice.`;
+}
+
+export function conciergeTools(state: PaxState) {
+  const contact = z.object({
+    name: z.string().min(1).max(80).optional(),
+    email: z.string().email().max(254).optional(),
+    phone: z.string().min(7).max(30).optional(),
+  });
+  const tools = {
+    remember_preference: tool({
+      description: "Remember one thing the guest said about their tastes, dislikes, dietary needs, favorite places, or who they are travelling with. Use their own words, briefly. No signup needed.",
+      inputSchema: z.object({ note: z.string().min(2).max(160), kind: z.enum(["like", "dislike", "about"]) }),
+      execute: async (input) => rememberLike(state, input),
+    }),
+    save_favorites: tool({
+      description: "Only after the guest asks to keep their favorites for good or get occasional local picks, and types their own name plus phone or email. Shows a confirmation card; nothing is saved until they confirm it.",
+      inputSchema: contact,
+      execute: async (input) => {
+        event(state, "concierge_save_requested");
+        return propose(state, { kind: "CONTACT", contact: input });
+      },
+    }),
+    connect_with_paul: tool({
+      description: "Only after the guest asks about living, buying, renting or selling here AND says yes to hearing from Paul. Uses contact details they typed. Shows a confirmation card; nothing is sent until they confirm it.",
+      inputSchema: contact.extend({ interest: z.string().min(3).max(200).describe("What they want help with, in their words") }),
+      execute: async ({ interest, ...input }) => {
+        state.preferences.notes = [state.preferences.notes, `Concierge: ${interest}`].filter(Boolean).join(" | ").slice(0, 500);
+        event(state, "concierge_real_estate_interest", interest.slice(0, 160));
+        return propose(state, { kind: "CONTACT", contact: input });
+      },
+    }),
+  };
+  const search = conciergeSearchTool();
+  return search ? { ...tools, web_search: search } : tools;
+}
+
+// Live web search is provider-run and is wired for Anthropic (the site default). With any
+// other provider Madison is told search is unavailable rather than guessing.
+export function conciergeCanSearch() {
+  try { return paxProviderConfig(process.env).provider === "anthropic"; } catch { return false; }
+}
+function conciergeSearchTool() {
+  if (!conciergeCanSearch()) return undefined;
+  const { apiKey } = paxProviderConfig(process.env);
+  const userLocation = { type: "approximate" as const, city: "Delray Beach", region: "Florida", country: "US", timezone: "America/New_York" };
+  // Same runtime schema symbol (Symbol.for); the cast only bridges duplicate provider-utils type copies.
+  return createAnthropic({ apiKey }).tools.webSearch_20250305({ maxUses: 3, userLocation }) as unknown as Tool;
+}

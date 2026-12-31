@@ -1,0 +1,59 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { newState } from "../src/server/pax/state";
+import { conciergePrompt, conciergeTools, conciergeCanSearch, markConcierge, rememberLike } from "../src/server/pax/concierge";
+
+afterEach(() => vi.unstubAllEnvs());
+
+describe("Delray concierge", () => {
+  it("remembers tastes once each, newest last, with a cap", () => {
+    const state = newState("c1");
+    rememberLike(state, { note: "loved Trattoria Romana", kind: "like" });
+    rememberLike(state, { note: "loved trattoria romana", kind: "like" });
+    rememberLike(state, { note: "seafood", kind: "dislike" });
+    expect(state.concierge?.likes).toEqual(["loved Trattoria Romana", "Not a fan: seafood"]);
+    for (let i = 0; i < 40; i++) rememberLike(state, { note: `spot ${i}`, kind: "like" });
+    expect(state.concierge?.likes.length).toBe(30);
+    expect(state.concierge?.likes.at(-1)).toBe("spot 39");
+  });
+
+  it("counts one visit per day", () => {
+    const state = newState("c2");
+    markConcierge(state); markConcierge(state);
+    expect(state.concierge?.visits.length).toBe(1);
+    expect(state.events.filter((e) => e.kind === "concierge_visit").length).toBe(1);
+  });
+
+  it("puts remembered tastes and honesty rules in the prompt", () => {
+    const state = newState("c3");
+    rememberLike(state, { note: "loves live jazz", kind: "like" });
+    const prompt = conciergePrompt(state, true);
+    expect(prompt).toContain("loves live jazz");
+    expect(prompt).toContain("You are an AI assistant");
+    expect(prompt).toContain("Never pitch real estate");
+    expect(prompt).toContain("Never invent a restaurant");
+    expect(conciergePrompt(state, false)).toContain("Live web search is not available");
+  });
+
+  it("offers no listing or MLS tools, and search only on the Anthropic provider", () => {
+    vi.stubEnv("AI_PROVIDER", "anthropic");
+    vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
+    const tools = conciergeTools(newState("c4"));
+    expect(Object.keys(tools).sort()).toEqual(["connect_with_paul", "remember_preference", "save_favorites", "web_search"]);
+    vi.stubEnv("AI_PROVIDER", "google");
+    vi.stubEnv("AI_MODEL", "gemini-test");
+    vi.stubEnv("GEMINI_API_KEY", "test-key");
+    expect(conciergeCanSearch()).toBe(false);
+    expect(Object.keys(conciergeTools(newState("c5")))).not.toContain("web_search");
+  });
+
+  it("does not save contact details the guest never typed", async () => {
+    vi.stubEnv("AI_PROVIDER", "anthropic");
+    vi.stubEnv("ANTHROPIC_API_KEY", "test-key");
+    const state = newState("c6");
+    state.messages.push({ id: "m1", role: "user", text: "please remember me", at: new Date().toISOString() });
+    const tools = conciergeTools(state);
+    const result = await tools.save_favorites.execute!({ name: "Ann", phone: "5615551234" }, {} as never);
+    expect(result).toHaveProperty("error");
+    expect(state.actions.length).toBe(0);
+  });
+});

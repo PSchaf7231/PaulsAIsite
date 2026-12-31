@@ -8,12 +8,13 @@ import { z } from "zod";
 import { readBody,identity,routeError,RequestError } from "@/server/pax/security";
 import { withSession } from "@/server/pax/store";
 import { streamPax } from "@/server/pax/agent";
+import { markConcierge } from "@/server/pax/concierge";
 import { prepareTurn,finishTurn } from "@/server/pax/turn";
 import { publicPaxState } from "@/lib/pax";
 import { flushNotifications,dispatchQueued } from "@/server/pax/notifications";
 export const runtime="nodejs";
 export async function POST(req:Request){try{
- const input=z.object({text:z.string().trim().min(1).max(2000),turnId:z.string().uuid(),consent:z.literal(true),persona:z.literal("madison").optional(),listingSlug:z.string().max(240).optional(),area:z.string().max(100).optional()}).strict().safeParse(await readBody(req));
+ const input=z.object({text:z.string().trim().min(1).max(2000),turnId:z.string().uuid(),consent:z.literal(true),persona:z.enum(["madison","concierge"]).optional(),listingSlug:z.string().max(240).optional(),area:z.string().max(100).optional()}).strict().safeParse(await readBody(req));
  if(!input.success)throw new RequestError("Send a short message and acknowledge the chat privacy notice.");
  if(!paxConfigured()&&process.env.PAX_TEST_MODE!=="1")return Response.json({error:"Madison’s AI connection is not configured yet. You can browse listings or contact Paul directly."},{status:503});
  if(process.env.PAX_TEST_MODE==="1"&&(process.env.NODE_ENV==="production"||process.env.PAX_STORAGE!=="local"))throw new RequestError("Test mode is not available here.",503);
@@ -24,6 +25,7 @@ export async function POST(req:Request){try{
   try{
    const {state}=await withSession(id,async (state,checkpoint)=>{
     if(!prepareTurn(state,input.data.turnId,input.data.text))return;
+    if(input.data.persona==="concierge")markConcierge(state);
     setFeedMode(state,sparkConfigured()?"live":"sample");
     const listing=input.data.listingSlug?await hydrateListing(state,input.data.listingSlug):null;
     state.currentPage={listingSlug:listing?.slug,area:communities.find(c=>c.name===input.data.area)?.name};

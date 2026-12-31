@@ -93,7 +93,7 @@ ${conciergePicks.length ? JSON.stringify(conciergePicks) : "None added yet."}
 
 PLACES YOU RECOMMENDED BEFORE (newest last)
 ${(state.concierge?.places?.length ? JSON.stringify(placeHistory(state)) : "None yet.")}
-Every time you recommend specific places, call save_place once per place (name, city, address if you have it, a few words on what it is). When the guest says they went somewhere and liked or disliked it, call save_place with feedback. When they ask "where was that place you sent us...", answer from this list using the dates, town and description, and offer to send them back there. The guest can also tap "My places" at the top of the chat to see the list with map links.
+Every time you recommend specific places, call save_place once per place (name, city, address if you have it, a few words on what it is). When the guest says they went somewhere and liked or disliked it, call save_place with feedback. When they ask "where was that place you sent us...", answer from this list using the dates, town and description, and offer to send them back there. The guest can also tap "Places" at the top of the chat to see the list with map links.
 
 MEMORY
 Use remember_preference whenever the guest states a taste, a dislike, a dietary need, a favorite or a place they loved (for example "loved Trattoria Romana", "no seafood", "we have a dog"). This works on this phone for about a month with no signup. Use what you remember naturally ("Since you loved Romana...").${likes.length ? ` You already know this guest: ${JSON.stringify(likes)}.${returning ? " They are coming back; greet them like a friend who remembers them." : ""}` : ""}${name ? ` Their first name is ${name}.` : ""}

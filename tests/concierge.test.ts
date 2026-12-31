@@ -81,3 +81,15 @@ describe("Delray concierge", () => {
     expect(mapsUrl({ name: "Beach" })).toContain("Delray%20Beach%2C%20FL");
   });
 });
+
+describe("concierge domain", () => {
+  it("accepts requests from justaskmadison.com and the main site only", async () => {
+    const { allowedOrigin } = await import("../src/server/pax/security");
+    const req = (origin?: string) => new Request("https://www.pbrealestatepros.com/api/pax/chat", { method: "POST", headers: origin ? { origin } : {} });
+    process.env.NEXT_PUBLIC_SITE_URL = "https://www.pbrealestatepros.com";
+    expect(allowedOrigin(req("https://www.pbrealestatepros.com"))).toBe(true);
+    expect(allowedOrigin(req("https://justaskmadison.com"))).toBe(true);
+    expect(allowedOrigin(req("https://evil.example"))).toBe(false);
+    expect(allowedOrigin(req())).toBe(false);
+  });
+});

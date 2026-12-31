@@ -11,9 +11,16 @@ export async function identity(create=false){
   jar.set(COOKIE,token,{httpOnly:true,sameSite:"lax",secure:process.env.NODE_ENV==="production",path:"/",maxAge:60*60*24*30});
  return visitorId(token);
 }
+// The concierge also runs at its own address, so its pages may call these routes too.
+const CONCIERGE_ORIGINS=["https://justaskmadison.com","https://www.justaskmadison.com"];
+export function allowedOrigin(req:Request){
+ const origin=req.headers.get("origin");
+ const site=new URL(process.env.NEXT_PUBLIC_SITE_URL||process.env.SITE_URL||req.url).origin;
+ return !!origin&&(origin===site||CONCIERGE_ORIGINS.includes(origin));
+}
 export class RequestError extends Error{constructor(message:string,public status=400){super(message);}}
 export async function readBody(req:Request){
- if(req.headers.get("origin")!==new URL(process.env.NEXT_PUBLIC_SITE_URL||process.env.SITE_URL||req.url).origin)throw new RequestError("This request must come from this website.",403);
+ if(!allowedOrigin(req))throw new RequestError("This request must come from this website.",403);
  if(!req.headers.get("content-type")?.startsWith("application/json"))throw new RequestError("Expected JSON.",415);
  const reader=req.body?.getReader();if(!reader)throw new RequestError("Missing request.");
  let size=0,text="";const decoder=new TextDecoder();

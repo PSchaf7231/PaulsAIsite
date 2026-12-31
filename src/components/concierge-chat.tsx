@@ -2,7 +2,7 @@
 import { Cormorant_Garamond } from "next/font/google";
 import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Send, MapPin, Heart } from "lucide-react";
+import { Send, MapPin, Heart, RotateCcw } from "lucide-react";
 import { mapsUrl } from "@/lib/maps";
 import { ActionCard } from "./pax-chat";
 import { activityReady } from "@/lib/activity-client";
@@ -130,6 +130,21 @@ export default function ConciergeChat() {
     }
   }
 
+  async function newChat() {
+    if (sending.current) return;
+    sending.current = true; setBusy(true); setError("");
+    try {
+      const response = await fetch("/api/pax/new-chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.error || "Couldn't start a new chat. Please try again.");
+      setSession(body.session); retry.current = null; setDraft(""); setShowPlaces(false); setStarted(false);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Couldn't start a new chat. Please try again.");
+    } finally {
+      setBusy(false); sending.current = false;
+    }
+  }
+
   async function confirm(actionId: string, accepted: boolean, smsConsent = false, emailConsent = false) {
     if (sending.current) return;
     sending.current = true; setBusy(true); setError("");
@@ -159,11 +174,18 @@ export default function ConciergeChat() {
             <strong className={`${s.title} ${titleFont.className}`}>Just Ask Madison</strong>
             <small>Your Delray &amp; Boca concierge</small>
           </div>
-          {places.length > 0 && (
-            <button type="button" className={s.placesButton} aria-expanded={showPlaces} onClick={() => setShowPlaces((v) => !v)}>
-              <MapPin size={15} /> My places ({places.length})
-            </button>
-          )}
+          <div className={s.headActions}>
+            {places.length > 0 && (
+              <button type="button" className={s.placesButton} aria-expanded={showPlaces} onClick={() => setShowPlaces((v) => !v)}>
+                <MapPin size={13} /> Places ({places.length})
+              </button>
+            )}
+            {messages.length > 0 && (
+              <button type="button" className={s.placesButton} disabled={busy} onClick={() => void newChat()} aria-label="Start a new chat">
+                <RotateCcw size={13} /> New chat
+              </button>
+            )}
+          </div>
         </header>
         {showPlaces && (
           <div className={s.placesPanel} aria-label="Places Madison has sent you">
@@ -217,7 +239,7 @@ export default function ConciergeChat() {
           {configured === false && (
             <p className={s.notice}>Madison is taking a short break. Call or text Paul at <a href="tel:+15612557285">(561) 255-7285</a> for local tips.</p>
           )}
-          {!messages.length && !pending && (
+          {!busy && !pendingActions.length && (
             <div className={s.chips}>
               {starters.map((c) => (
                 <button key={c.label} type="button" disabled={busy || configured === false} onClick={() => void send(c.text)}>{c.label}</button>

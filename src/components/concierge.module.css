@@ -70,3 +70,7 @@
 }
 .placeName { display: inline-flex; align-items: center; }
 .head .title { font-size: 26px; font-weight: 600; letter-spacing: .02em; line-height: 1.05; color: #fff; }
+.headActions { margin-left: auto; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.headActions .placesButton { margin-left: 0; padding: 5px 9px; font-size: 12px; gap: 4px; }
+.head > div:nth-child(2) { min-width: 0; }
+@media (max-width: 420px) { .head .title { font-size: 22px; } }

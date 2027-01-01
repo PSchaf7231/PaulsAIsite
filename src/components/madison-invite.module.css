@@ -1,0 +1,108 @@
+.strip, .talk, .close {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  line-height: 1.25;
+  font-family: Arial, sans-serif;
+}
+.strip {
+  position: absolute;
+  z-index: 41;
+  top: 0;
+  left: max(10px, env(safe-area-inset-left));
+  height: 38px;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.strip img, .talk img { object-fit: cover; object-position: 50% 24%; border-radius: 50% }
+.strip img { width: 31px; height: 31px }
+.dock {
+  position: fixed;
+  z-index: 41;
+  right: max(14px, env(safe-area-inset-right));
+  --safe: env(safe-area-inset-bottom, 0px);
+  bottom: calc(16px + var(--safe));
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+  color: white;
+  isolation: isolate;
+}
+.dock[data-left=true] { left: max(14px, env(safe-area-inset-left)); right: auto }
+.talk {
+  position: relative;
+  border-radius: 50%;
+  border: 2px solid #e5c588;
+  background: #0b1c32;
+  box-shadow: 0 5px 18px #06132745;
+  touch-action: pan-y;
+  user-select: none;
+}
+.talk img { width: 56px; height: 56px }
+.close {
+  width: 36px;
+  height: 36px;
+  justify-content: center;
+  background: #0b1c32ec;
+  border-radius: 50%;
+  font-size: 22px;
+}
+.dock[data-left=false] .close { order: -1 }
+.mic {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 24px;
+  height: 24px;
+  background: #e5c588;
+  color: #08182c;
+  border: 1px solid #10253d;
+  border-radius: 50%;
+}
+.dock[data-expanded=true] {
+  background: #0b1c32;
+  border: 1px solid #dbb978;
+  border-radius: 18px;
+  box-shadow: 0 8px 26px #06132745;
+  max-width: calc(100vw - 28px);
+}
+.dock[data-expanded=true] .talk {
+  border: 0;
+  border-radius: 17px;
+  box-shadow: none;
+  gap: 12px;
+  padding: 12px 0 12px 12px;
+  text-align: left;
+}
+.dock[data-expanded=true] .talk img { width: 68px; height: 68px; border: 1px solid #dbb978 }
+.dock[data-expanded=true] .close { order: 1; background: none; color: #e1e6ef }
+.words { display: grid; gap: 3px; font-size: 14px; color: #e1e6ef }
+.words strong { color: white; font: 19px Georgia, serif }
+.words b { color: #f1ce8e }
+.strip:focus-visible, .dock button:focus-visible { outline: 3px solid #e5c588; outline-offset: 2px }
+@media (prefers-reduced-motion: no-preference) {
+  .dock[data-expanded=true] { animation: greet .35s ease-out }
+  .dock[data-expanded=false] .talk { animation: settle .25s ease-out, glow 9s 1.5s 2 }
+}
+@keyframes greet { from { opacity: 0; transform: translateY(2px) } }
+@keyframes settle { from { transform: scale(1.08) } }
+@keyframes glow {
+  0%, 22%, 100% { box-shadow: 0 5px 18px #06132745, 0 0 0 0 #dbb97800 }
+  11% { box-shadow: 0 5px 18px #06132745, 0 0 0 6px #dbb97855 }
+}
+/* At the top of the home page, the search form often fills the bottom of a
+   phone. Fit into the existing 56px of space above the eyebrow instead. */
+.dock[data-hero=true] { bottom: auto; align-items: center }
+.dock[data-hero=true] .talk img { width: 46px; height: 46px }
+.dock[data-hero=true][data-expanded=true] .talk { padding: 3px 0 3px 5px; gap: 9px }
+.dock[data-hero=true][data-expanded=true] .talk img { width: 42px; height: 42px }
+.dock[data-hero=true] .words { gap: 1px; font-size: 13px }
+.dock[data-hero=true] .words strong { font-size: 17px }
+.dock[data-hero=true] .words > span { display: none }

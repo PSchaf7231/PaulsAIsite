@@ -35,6 +35,5 @@ export default function PaxPanel({children}:{children:React.ReactNode}){
    if(section){section.tabIndex=-1;section.scrollIntoView({block:'start',behavior:'instant'});section.focus({preventScroll:true});}
   }));
  }
- useEffect(()=>{if(new URLSearchParams(window.location.search).get('pax')==='open'){setOpen(true);}},[]);
  return <PaxContext.Provider value={show}>{children}{!privatePage&&(ready||open)&&<MadisonBubble open={open} activation={activation} onOpen={()=>show()} onClose={()=>{setOpen(false);requestAnimationFrame(()=>opener.current?.focus({preventScroll:true}));}} request={request} listingSlug={listingPath?path.split('/').at(-1):undefined} area={area} onPageAction={movePage}/>}</PaxContext.Provider>;
 }

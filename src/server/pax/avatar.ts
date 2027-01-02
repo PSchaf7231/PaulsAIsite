@@ -7,7 +7,7 @@ export async function createMadisonSession(fetcher:typeof fetch=fetch){
  if(!apiKey)throw new Error('Avatar service is not configured.');
  const response=await fetcher('https://api.anam.ai/v1/auth/session-token',{
   method:'POST',headers:{Authorization:`Bearer ${apiKey}`,'Content-Type':'application/json',Accept:'application/json'},
-  body:JSON.stringify({clientLabel:'pbrealestatepros-web',personaConfig:{personaId:MADISON_PERSONA_ID}}),
+  body:JSON.stringify({clientLabel:'pbrealestatepros-web',personaConfig:{personaId:MADISON_PERSONA_ID},sessionOptions:{showAIAvatarDisclosure:false}}),
   cache:'no-store',signal:AbortSignal.timeout(15000),redirect:'error'
  });
  if(!response.ok)throw new AnamSessionError(response.status);

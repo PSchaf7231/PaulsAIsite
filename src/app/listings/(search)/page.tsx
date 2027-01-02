@@ -1,3 +1,4 @@
+import {priceFloor} from '@/lib/search-prices';
 import type {Preference} from '@/lib/pax';
 import Link from 'next/link';
 import {interpretSearch} from '@/server/listings/typed-search';
@@ -20,9 +21,18 @@ export default async function Listings({searchParams}:{searchParams:Promise<Reco
  // A typed street address or MLS number looks for one home, so older filters and the For sale default don't hide it.
  const specificHome=!!interpreted?.filters.text&&parseTextQuery(interpreted.filters.text).kind!=='words';
  // What the visitor typed beats the URL and the dropdowns (a typed town replaces the chosen city).
- let filters=mergeTypedSearch(initialListingFilters(params),interpreted?.filters,specificHome);
+ const selected=initialListingFilters(params);
+ let filters=mergeTypedSearch(selected,interpreted?.filters,specificHome);
  // For sale unless the visitor picks For lease or types "rent".
  if(!filters.type&&!specificHome)filters={...filters,type:'SALE'};
+ if(filters.type==='SALE'||filters.type==='RENT'){
+  const floor=priceFloor[filters.type];
+  // An explicit price band stays in effect even with search text.
+  if(selected.type===filters.type && selected.minPrice && (selected.maxPrice || selected.minPrice>floor)){
+   filters={...filters,minPrice:selected.minPrice,maxPrice:selected.maxPrice};
+  }
+  filters={...filters,minPrice:Math.max(floor,filters.minPrice??0)};
+ }
  let inventory=await searchInventory(filters,{limit:PAGE_SIZE,offset:(page-1)*PAGE_SIZE});
  // One quick retry when the listing database hiccups (seen once in testing while filters changed quickly).
  if(inventory.mode==='unavailable')inventory=await searchInventory(filters,{limit:PAGE_SIZE,offset:(page-1)*PAGE_SIZE});

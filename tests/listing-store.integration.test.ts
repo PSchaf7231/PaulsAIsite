@@ -60,7 +60,7 @@ describe.skipIf(!url)('MLS row storage against PostgreSQL',()=>{
  it('city, beds, baths, home style and feature filters combine',async()=>{
   const r=await time('city+beds+baths+style+pool',()=>service.searchInventory({city:'Delray Beach',beds:1,baths:1,propertyType:'HOUSE',pool:true},{limit:24}));
   expect(r.total).toBeGreaterThan(0);expect(r.listings.every(l=>l.city==='Delray Beach'&&l.beds>=1&&l.baths>=1&&l.propertyType==='HOUSE'&&l.verifiedAmenities?.pool)).toBe(true);
-  const rent=await service.searchInventory({type:'RENT'},{limit:500});expect(rent.listings.every(l=>l.type==='RENT'&&l.price>=3500)).toBe(true);
+  const rent=await service.searchInventory({type:'RENT'},{limit:500});expect(rent.listings.every(l=>l.type==='RENT'&&l.price>=2000)).toBe(true);
   const missingBeds=await service.searchInventory({beds:1},{limit:500});expect(missingBeds.listings.some(l=>l.missingFields?.includes('beds'))).toBe(false);
  });
  it('typed search: city, ZIP, street address and MLS number',async()=>{

@@ -291,3 +291,38 @@ body{background:#0a1628;color:#e9f2ff}.site-ai-atmosphere{background:linear-grad
  .home-pax-quick{flex-wrap:wrap}
  .hero-v2 .hero-call-link{padding-right:0}
 }
+
+.hero-price .price-choice {
+  margin-top: 5px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 42px;
+  background: white;
+  border-radius: 8px;
+  color: #0a1628;
+  font: 600 13px/1.15 Arial, sans-serif;
+  letter-spacing: -.025em;
+  padding: 0 17px 0 6px;
+}
+.hero-price .price-choice select { margin: 0; position: absolute; inset: 0; width: 100%; opacity: 0; cursor: pointer; }
+.price-choice:focus-within { outline: 2px solid #d9b443; outline-offset: 2px; }
+.price-choice::after {
+  content: "";
+  position: absolute;
+  right: 6px;
+  width: 5px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-2px) rotate(45deg);
+  pointer-events: none;
+}
+.hero-v2 .hero-more {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 14px;
+  color: #e3e9f2;
+  text-shadow: 0 1px 3px #091827;
+}
+.hero-v2 .hero-more:hover { text-decoration: underline; }

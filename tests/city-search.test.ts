@@ -21,8 +21,23 @@ it('keeps the listing page and city-only links free of implicit filters',()=>{
 });
 
 it('uses launch defaults even with campaign tags, while preserving explicit search and Reset',()=>{
- expect(initialListingFilters({utm_source:'facebook'})).toEqual({type:'SALE',minPrice:750000,maxPrice:9999999,sort:'price-asc'});
- expect(initialListingFilters({sort:'price-desc'})).toMatchObject({type:'SALE',minPrice:750000,sort:'price-desc'});
+ expect(initialListingFilters({utm_source:'facebook'})).toEqual({type:'SALE',minPrice:400000,sort:'price-asc'});
+ expect(initialListingFilters({sort:'price-desc'})).toMatchObject({type:'SALE',minPrice:400000,sort:'price-desc'});
  expect(initialListingFilters({all:'1'})).toEqual({});expect(initialListingFilters({q:'rent in Boca'})).toEqual({});
  expect(initialListingFilters({type:'RENT'})).toEqual({type:'RENT'});
+});
+
+import {priceRanges} from '../src/lib/search-prices';
+it('offers the homepage budgets in order with an open default and upper band',()=>{
+ expect(priceRanges.SALE.map(p=>p.label)).toEqual(['$400k+','$400k–$500k','$500k–$700k','$700k–$800k','$800k–$1M','$1M–$1.5M','$1.5M–$3M','$3M+']);
+ expect(priceRanges.RENT.map(p=>p.label)).toEqual(['$2,000+','$2,000–$2,500','$2,500–$3,500','$3,500–$5,000','$5,000+']);
+ for(const bands of Object.values(priceRanges)){
+  expect(bands[0].max).toBeUndefined();
+  expect(bands[bands.length-1].max).toBeUndefined();
+  bands.slice(1,-1).forEach((band,i)=>expect(band.max).toBe(bands[i+2].min));
+ }
+});
+
+it('keeps the selected price on a native form submission before hydration',()=>{
+ expect(initialListingFilters({priceBand:'2',type:'SALE',minPrice:'400000'})).toMatchObject({minPrice:500000,maxPrice:700000});
 });

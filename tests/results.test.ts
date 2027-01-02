@@ -31,6 +31,6 @@ describe('Pax search controls',()=>{
  it('answers a greeting warmly and asks one must-have question before a broad search',async()=>{
   const s=newState('a');s.messages.push({id:'1',role:'user',text:'hello',at:'now'});expect(await testReply(s,()=>{})).toContain('Glad you stopped by');expect(s.results).toHaveLength(0);finishTurn(s,'1','Hi!');expect(s.results).toHaveLength(0);
   s.messages.push({id:'2',role:'user',text:'Find a home',at:'now'});expect(await testReply(s,()=>{})).toContain('one must-have');expect(s.results).toHaveLength(0);
-  s.messages.push({id:'3',role:'user',text:'just show me homes',at:'now'});await testReply(s,()=>{});expect(s.results).toHaveLength(3);
+  s.messages.push({id:'3',role:'user',text:'just show me homes',at:'now'});await testReply(s,()=>{});expect(s.results).toHaveLength(4);
  });
 });

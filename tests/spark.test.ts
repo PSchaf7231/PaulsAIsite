@@ -39,7 +39,7 @@ it('never sends a bearer token to an off-origin pagination URL',async()=>{
 it('does not mask zero matches or failed live requests with sample records',async()=>{
  readSnapshot.mockResolvedValue({listings:[],checkedAt:'2026-11-05T00:00:00Z'});vi.stubEnv('SPARK_ACCESS_TOKEN','test-zero');vi.stubGlobal('fetch',vi.fn().mockResolvedValue(Response.json({value:[]})));expect(await searchInventory()).toMatchObject({mode:'live',listings:[]});
  readSnapshot.mockRejectedValue(new Error('Snapshot unavailable'));vi.stubEnv('SPARK_ACCESS_TOKEN','test-error');vi.stubGlobal('fetch',vi.fn().mockResolvedValue(new Response('',{status:401})));expect(await searchInventory()).toMatchObject({mode:'unavailable',listings:[]});
- vi.stubEnv('SPARK_ACCESS_TOKEN','');vi.stubEnv('SPARK_API_TOKEN','');expect((await searchInventory()).listings).toHaveLength(3);
+ vi.stubEnv('SPARK_ACCESS_TOKEN','');vi.stubEnv('SPARK_API_TOKEN','');expect((await searchInventory()).listings).toHaveLength(4);
 });
 it('shares filtering between the public inventory function and Pax',async()=>{
  readSnapshot.mockResolvedValue({listings:[mapSpark(record,'now')!],checkedAt:'now'});vi.stubEnv('SPARK_ACCESS_TOKEN','test-shared');vi.stubGlobal('fetch',vi.fn().mockImplementation(()=>Promise.resolve(Response.json({value:[record]}))));
@@ -72,9 +72,9 @@ it('keeps commercial leases out of residential monthly-rent results',()=>{
 
 it('excludes commercial and below-floor rentals from every feed including direct lookup',()=>{
  for(const PropertyType of ['Commercial Sale','Commercial Lease'])expect(mapSpark({...record,PropertyType},'now')).toBeNull();
- expect(mapSpark({...record,PropertyType:'Residential Lease',ListPrice:3499},'now')).toBeNull();
- expect(mapSpark({...record,PropertyType:'Residential Lease',ListPrice:3500},'now')?.price).toBe(3500);
- expect(sparkFilter()).toContain("ListPrice ge 3500");
+ expect(mapSpark({...record,PropertyType:'Residential Lease',ListPrice:1999},'now')).toBeNull();
+ expect(mapSpark({...record,PropertyType:'Residential Lease',ListPrice:2000},'now')?.price).toBe(2000);
+ expect(sparkFilter()).toContain("ListPrice ge 2000");
 });
 it('round-trips Ocean Blvd and every generated detail slug, including ZIP+4 and hyphenated MLS IDs',async()=>{
  vi.stubEnv('SPARK_ACCESS_TOKEN','test-round-trip');

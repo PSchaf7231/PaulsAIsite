@@ -1,3 +1,4 @@
+import {priceFloor} from '../../lib/search-prices';
 // Pure helpers that convert between the public Listing shape and one MlsListing database row.
 import type {Listing,ListingFilters} from '../../lib/listings';
 import type {MapBounds} from '../../lib/map-inventory';
@@ -52,7 +53,7 @@ export function withDetail(summary:Listing,detail:Partial<ListingDetail>|null|un
 // Builds a parameterised WHERE clause for every supported filter. Values never reach the SQL text.
 export type {MapBounds};
 export function whereClause(f:ListingFilters={},bounds?:MapBounds){
- const params:unknown[]=[],parts=['"active"',`("type"='SALE' OR ("type"='RENT' AND "price">=3500))`];
+ const params:unknown[]=[],parts=['"active"',`(("type"='SALE' AND "price">=${priceFloor.SALE}) OR ("type"='RENT' AND "price">=${priceFloor.RENT}))`];
  const p=(value:unknown)=>{params.push(value);return `$${params.length}`;};
  if(f.city)parts.push(`lower("city")=lower(${p(f.city)})`);
  if(f.areas?.length)parts.push(`lower("city") = ANY(${p(f.areas.map(a=>a.toLowerCase()))}::text[])`);
@@ -65,6 +66,7 @@ export function whereClause(f:ListingFilters={},bounds?:MapBounds){
  if(f.pool)parts.push('"pool"');
  if(f.waterfront)parts.push('"waterfront"');
  if(f.garage)parts.push('"garage"');
+ if(f.noHoa)parts.push(`("amenities"->>'no hoa')='true'`);
  const must:Record<string,string>={'private pool':'"pool"',pool:'"pool"',waterfront:'"waterfront"',garage:'"garage"','no hoa':`("amenities"->>'no hoa')='true'`,'55+':`("amenities"->>'55+')='true'`};
  for(const term of f.mustHaves||[]){const clause=must[term.toLowerCase().trim()];if(clause)parts.push(clause);}
  if(f.postalCode)parts.push(`"postalCode"=${p(f.postalCode.slice(0,5))}`);

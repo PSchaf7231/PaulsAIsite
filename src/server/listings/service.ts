@@ -3,7 +3,7 @@ import {sparkConfigured,fetchSpark} from './spark';
 import {sampleListings} from './sample';
 import {searchStore,listingByMls,storeStatus,storeIsFresh,mapStore} from './store';
 import type {MapBounds} from './rows';
-import {filterListings,type ListingFilters,type Listing} from '../../lib/listings';
+import {eligibleListing,filterListings,type ListingFilters,type Listing} from '../../lib/listings';
 import {mapInventory,mapPayload,type MapPayload} from '../../lib/map-inventory';
 export type InventoryResult={listings:Listing[];mode:'live'|'sample'|'unavailable';checkedAt:string;hasMore:boolean;total:number};
 type Source={mode:'live';checkedAt:string}|{mode:'sample'}|{mode:'unavailable'};
@@ -60,7 +60,7 @@ async function lookupListing(slug:string):Promise<Listing|null>{
   const source=await inventorySource();
   if(source.mode==='sample')return filterListings(sampleListings).find(l=>l.slug===slug)||null;
   const row=await listingByMls(listingId,source.mode==='live'?source.checkedAt:undefined);
-  if(row)return row;
+  if(row)return eligibleListing(row)?row:null;
  }catch(error){dbError=error;}
  if(sparkConfigured()){
   const live=await fetchSpark({},{listingId,limit:5}).catch(error=>{throw dbError??error;});

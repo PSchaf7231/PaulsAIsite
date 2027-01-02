@@ -22,7 +22,7 @@ it('builds parameterised SQL for every filter and never interpolates values',()=
  expect(params).toEqual(expect.arrayContaining(["Delray Beach'; drop table x",['boca raton'],'SALE','HOUSE',2000000,5000000,3,2,'33444','^[^a-z0-9]*911([^a-z0-9]|$)','(^|[^a-z0-9])(n|north)([^a-z0-9]|$)','(^|[^a-z0-9])ocean([^a-z0-9]|$)',26,27,-81,-80]));
  expect(params).not.toContain('%fl%');
 });
-it('always restricts to active, eligible homes (sale, or rentals from $3,500/month)',()=>{expect(whereClause({}).sql).toBe(`"active" AND ("type"='SALE' OR ("type"='RENT' AND "price">=3500))`);});
+it('always restricts to active, eligible homes (sale, or rentals from $2,000/month)',()=>{expect(whereClause({}).sql).toBe(`"active" AND (("type"='SALE' AND "price">=400000) OR ("type"='RENT' AND "price">=2000))`);});
 it('sorts with a stable tiebreaker so pages never repeat or skip homes',()=>{expect(orderClause('price-asc')).toBe('"price" ASC, "listingKey" ASC');expect(orderClause('price-desc')).toBe('"price" DESC, "listingKey" DESC');expect(orderClause()).toContain('"listingKey"');});
 it('typed addresses: house number as the leading token, street words as whole words, exact street ranked first',()=>{
  const {sql,params}=whereClause({text:'911 N Ocean'});

@@ -20,7 +20,7 @@ export function listingPageFilters(params:Record<string,string|string[]|undefine
 export function initialListingFilters(params:Record<string,string|string[]|undefined>){
  const filters=listingPageFilters(params);
  // A native form submission before hydration sends the selected option index.
- if(typeof params.priceBand==='string' && /^[0-9]$/.test(params.priceBand)){
+ if(typeof params.priceBand==='string' && /^[0-9]+$/.test(params.priceBand)){
   const type: 'RENT'|'SALE'=filters.type==='RENT'?'RENT':'SALE';
   const band=priceRanges[type][Number(params.priceBand)];
   if(band)return {...filters,type,minPrice:band.min,maxPrice:band.max};

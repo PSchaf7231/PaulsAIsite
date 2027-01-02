@@ -29,7 +29,7 @@ it('uses launch defaults even with campaign tags, while preserving explicit sear
 
 import {priceRanges} from '../src/lib/search-prices';
 it('offers the homepage budgets in order with an open default and upper band',()=>{
- expect(priceRanges.SALE.map(p=>p.label)).toEqual(['$400k+','$400k–$500k','$500k–$700k','$700k–$800k','$800k–$1M','$1M–$1.5M','$1.5M–$3M','$3M+']);
+ expect(priceRanges.SALE.map(p=>p.label)).toEqual(['$400k+','$400k–$500k','$500k–$700k','$700k–$800k','$800k–$1M','$1M–$1.5M','$1.5M–$3M','$3M–$5M','$5M–$8M','$8M–$10M','$10M+']);
  expect(priceRanges.RENT.map(p=>p.label)).toEqual(['$2,000+','$2,000–$2,500','$2,500–$3,500','$3,500–$5,000','$5,000+']);
  for(const bands of Object.values(priceRanges)){
   expect(bands[0].max).toBeUndefined();
@@ -40,4 +40,10 @@ it('offers the homepage budgets in order with an open default and upper band',()
 
 it('keeps the selected price on a native form submission before hydration',()=>{
  expect(initialListingFilters({priceBand:'2',type:'SALE',minPrice:'400000'})).toMatchObject({minPrice:500000,maxPrice:700000});
+});
+
+it('carries the luxury price ranges through native form submissions',()=>{
+ for(const [i,min,max] of [[7,3000000,5000000],[8,5000000,8000000],[9,8000000,10000000],[10,10000000,undefined]] as const){
+  expect(initialListingFilters({type:'SALE',priceBand:String(i)})).toMatchObject({minPrice:min,maxPrice:max});
+ }
 });
